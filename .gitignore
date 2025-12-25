@@ -11,6 +11,8 @@ ANDROID_NOTIFICATION_FIX.md
 SOLUTION_SUMMARY.md
 TEST_GUIDE.md
 PORTFOLIO.md
+AGENTS.md
+build_log.txt
 .claude/
 android/build
 .atom/

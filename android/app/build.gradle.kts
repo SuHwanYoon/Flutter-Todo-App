@@ -1,5 +1,6 @@
 import java.util.Properties
 import java.io.FileInputStream
+import org.gradle.api.tasks.compile.JavaCompile
 
 plugins {
     id("com.android.application")
@@ -54,13 +55,22 @@ android {
     }
 
     // Configure build types
-    buildTypes {
-        release {
-            signingConfig = signingConfigs.getByName("release")
+            buildTypes {
+                release {
+                    signingConfig = signingConfigs.getByName("release")
+                }
+            }
+        
+            tasks.withType<JavaCompile> {
+                options.compilerArgs.add("-Xlint:deprecation")
+            }
+        
+            tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+                kotlinOptions {
+                    freeCompilerArgs += "-Xlint:deprecation"
+                }
+            }
         }
-    }
-}
-
 flutter {
     source = "../.."
 }
