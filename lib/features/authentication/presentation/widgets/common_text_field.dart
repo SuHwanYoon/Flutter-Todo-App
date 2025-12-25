@@ -13,6 +13,7 @@ class CommonTextField extends StatefulWidget {
     required this.controller, // 입력된 텍스트를 제어하고 가져오기 위한 컨트롤러
     required this.textInputType, // 키보드 타입을 지정합니다 (예: 이메일, 숫자, 일반 텍스트)
     this.obscureText = false, // 텍스트를 가릴지 여부 (주로 비밀번호에 사용)
+    this.errorText, // 에러 메시지 표시용 파라미터
   });
 
   // 외부에서 전달받는 속성들을 final로 선언합니다.
@@ -20,6 +21,7 @@ class CommonTextField extends StatefulWidget {
   final TextEditingController controller;
   final TextInputType textInputType;
   final bool obscureText;
+  final String? errorText;
 
   @override
   State<CommonTextField> createState() => _CommonTextFieldState();
@@ -49,6 +51,7 @@ class _CommonTextFieldState extends State<CommonTextField> {
       decoration: InputDecoration(
         hintText: widget.hintText, // 안내 텍스트 설정
         hintStyle: Appstyles.normalTextStyle, // 안내 텍스트 스타일 적용
+        errorText: widget.errorText, // 에러 메시지 표시
         filled: true, // 배경색을 채울지 여부
         fillColor: Colors.white, // 배경색은 흰색으로 지정
         // 만약 비밀번호 필드(widget.obscureText가 true)라면,
@@ -71,11 +74,17 @@ class _CommonTextFieldState extends State<CommonTextField> {
         // 입력 필드의 테두리 스타일을 정의합니다.
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30.0), // 둥근 모서리
-          borderSide: const BorderSide(color: Colors.grey, width: 1.0), // 평상시 테두리
+          borderSide: const BorderSide(
+            color: Colors.grey,
+            width: 1.0,
+          ), // 평상시 테두리
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(30.0), // 둥근 모서리
-          borderSide: const BorderSide(color: Colors.blue, width: 1.0), // 포커스 됐을 때 테두리
+          borderSide: const BorderSide(
+            color: Colors.blue,
+            width: 1.0,
+          ), // 포커스 됐을 때 테두리
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 10.0), // 내부 여백
       ),
