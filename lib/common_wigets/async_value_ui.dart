@@ -8,6 +8,11 @@ class ValidationMessages {
   static const String requiredField = 'Please fill in all fields';
   static const String invalidEmail = 'Please enter a valid email address';
   static const String weakPassword = 'Password must be at least 6 characters';
+
+  // 성공 메시지들
+  static const String taskDeleted = 'Task deleted successfully.';
+  static const String taskUpdated = 'Task updated successfully.';
+  static const String taskAdded = 'Task added successfully.';
 }
 
 // 기존클래스에 추가할 확장
