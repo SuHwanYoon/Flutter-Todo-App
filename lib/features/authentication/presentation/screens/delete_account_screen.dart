@@ -10,108 +10,106 @@ class DeleteAccountScreen extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Delete Account'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Warning Icon
-            Center(
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.warning_rounded,
-                  color: Colors.red,
-                  size: 60,
-                ),
-              ),
-            ),
-            const SizedBox(height: 32),
-
-            // Title
-            Center(
-              child: Text(
-                'Delete Your Account',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Warning messages
-            _buildWarningItem(
-              context,
-              Icons.task_alt,
-              'All your tasks will be permanently deleted',
-            ),
-            const SizedBox(height: 12),
-            _buildWarningItem(
-              context,
-              Icons.notifications_off,
-              'All scheduled notifications will be cancelled',
-            ),
-            const SizedBox(height: 12),
-            _buildWarningItem(
-              context,
-              Icons.no_accounts,
-              'Your account cannot be recovered',
-            ),
-
-            const Spacer(),
-
-            // Delete Button
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: () => _showDeleteAccountDialog(context, ref),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+      appBar: AppBar(title: const Text('Delete Account')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Warning Icon
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.warning_rounded,
+                    color: Colors.red,
+                    size: 60,
                   ),
                 ),
-                child: const Text(
-                  'Delete Account',
+              ),
+              const SizedBox(height: 32),
+
+              // Title
+              Center(
+                child: Text(
+                  'Delete Your Account',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: 24,
                     fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 24),
 
-            // Cancel Button
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: OutlinedButton(
-                onPressed: () => Navigator.of(context).pop(),
-                style: OutlinedButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+              // Warning messages
+              _buildWarningItem(
+                context,
+                Icons.task_alt,
+                'All your tasks will be permanently deleted',
+              ),
+              const SizedBox(height: 12),
+              _buildWarningItem(
+                context,
+                Icons.notifications_off,
+                'All scheduled notifications will be cancelled',
+              ),
+              const SizedBox(height: 12),
+              _buildWarningItem(
+                context,
+                Icons.no_accounts,
+                'Your account cannot be recovered',
+              ),
+
+              const Spacer(),
+
+              // Delete Button
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: () => _showDeleteAccountDialog(context, ref),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.grey.shade300, // 옅은 회색으로 변경
+                    foregroundColor: Colors.black, // 텍스트 검정색으로 변경
+                    elevation: 0.0, // 그림자 효과 제거
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text(
+                    'Delete Account',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
-                child: const Text(
-                  'Cancel',
-                  style: TextStyle(fontSize: 18),
+              ),
+              const SizedBox(height: 16),
+
+              // Cancel Button
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green, // 배경색 녹색으로 변경
+                    foregroundColor: Colors.white, // 텍스트 흰색
+                    elevation: 0.0, // 그림자 효과 제거
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text('Cancel', style: TextStyle(fontSize: 18)),
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-          ],
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );
@@ -127,10 +125,7 @@ class DeleteAccountScreen extends ConsumerWidget {
         Expanded(
           child: Text(
             text,
-            style: TextStyle(
-              fontSize: 15,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 15, color: colorScheme.onSurfaceVariant),
           ),
         ),
       ],
@@ -194,10 +189,7 @@ class DeleteAccountScreen extends ConsumerWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     errorMessage!,
-                    style: const TextStyle(
-                      color: Colors.red,
-                      fontSize: 13,
-                    ),
+                    style: const TextStyle(color: Colors.red, fontSize: 13),
                   ),
                 ),
               ],
@@ -209,7 +201,9 @@ class DeleteAccountScreen extends ConsumerWidget {
           ),
           actions: [
             TextButton(
-              onPressed: isLoading ? null : () => Navigator.of(dialogContext).pop(),
+              onPressed: isLoading
+                  ? null
+                  : () => Navigator.of(dialogContext).pop(),
               child: const Text('Cancel'),
             ),
             TextButton(
@@ -231,9 +225,9 @@ class DeleteAccountScreen extends ConsumerWidget {
                       });
 
                       // Delete account with password
-                      await ref.read(authControllerProvider.notifier).deleteAccount(
-                            password: password,
-                          );
+                      await ref
+                          .read(authControllerProvider.notifier)
+                          .deleteAccount(password: password);
 
                       // Check for errors
                       final state = ref.read(authControllerProvider);
@@ -247,7 +241,8 @@ class DeleteAccountScreen extends ConsumerWidget {
                         String newErrorMessage;
                         if (error.contains('wrong-password') ||
                             error.contains('invalid-credential')) {
-                          newErrorMessage = 'Incorrect password. Please try again.';
+                          newErrorMessage =
+                              'Incorrect password. Please try again.';
                         } else {
                           newErrorMessage = 'Error: $error';
                         }
@@ -258,10 +253,7 @@ class DeleteAccountScreen extends ConsumerWidget {
                       }
                       // 성공 시 authStateChange로 인해 자동으로 로그인 화면으로 이동
                     },
-              child: const Text(
-                'Delete',
-                style: TextStyle(color: Colors.red),
-              ),
+              child: const Text('Delete', style: TextStyle(color: Colors.red)),
             ),
           ],
         ),

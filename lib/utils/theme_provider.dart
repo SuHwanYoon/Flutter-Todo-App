@@ -47,6 +47,7 @@ final lightTheme = ThemeData(
     brightness: Brightness.light,
   ),
   useMaterial3: true,
+  scaffoldBackgroundColor: Colors.grey[50], // AppBar와 조화를 위한 배경색
   appBarTheme: const AppBarTheme(
     centerTitle: true,
     foregroundColor: Colors.black,
@@ -57,7 +58,7 @@ final lightTheme = ThemeData(
     ),
     elevation: 0.0,
     scrolledUnderElevation: 0.0,
-    backgroundColor: Colors.white, // 스크롤 색상 변화 방지를 위해 명시적 색상 설정
+    backgroundColor: Color(0xFFFAFBFB), // Scaffold 배경과 동일하게 하여 자연스러운 연결
     surfaceTintColor: Colors.transparent, // 스크롤 시 색상 변화 방지
   ),
 );
@@ -70,6 +71,7 @@ final darkTheme = ThemeData(
     brightness: Brightness.dark,
   ),
   useMaterial3: true,
+  scaffoldBackgroundColor: const Color(0xFF121212), // AppBar와 조화를 위한 배경색
   appBarTheme: const AppBarTheme(
     centerTitle: true,
     foregroundColor: Colors.white,
@@ -80,7 +82,7 @@ final darkTheme = ThemeData(
     ),
     elevation: 0.0,
     scrolledUnderElevation: 0.0,
-    backgroundColor: Colors.black, // 스크롤 색상 변화 방지를 위해 명시적 색상 설정
+    backgroundColor: Color(0xFF121212), // Scaffold 배경과 동일하게 하여 자연스러운 연결
     surfaceTintColor: Colors.transparent, // 스크롤 시 색상 변화 방지
   ),
 );
