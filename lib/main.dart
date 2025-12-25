@@ -24,15 +24,13 @@ void main() async {
   // Awesome Notifications 초기화
   await NotificationHelper.initialize();
 
-  // 시스템 UI 오버레이 스타일을 설정하여 상단 상태 표시줄의 색상을 지정합니다.
-  // 이 코드는 iOS와 Android 모두에서 일관된 상태 표시줄 스타일을 보장합니다.
+  // 시스템 UI 오버레이 스타일을 설정하여 상단 상태 표시줄의 배경을 투명하게 만듭니다.
+  // AppBar의 배경색이 상태 표시줄 영역까지 자연스럽게 확장되도록 합니다.
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
-      // 상태 표시줄의 배경색을 초록색으로 설정합니다. (주로 Android에서 사용)
-      statusBarColor: Colors.green,
-      // 상태 표시줄의 아이콘(시간, 배터리 등) 색상을 밝게 설정합니다. (어두운 배경에 적합)
-      statusBarIconBrightness: Brightness.light, // Android
-      statusBarBrightness: Brightness.dark, // iOS
+      statusBarColor: Colors.blue, // For diagnostics
+      statusBarIconBrightness: Brightness.light, // For Android (light icons)
+      statusBarBrightness: Brightness.dark, // For iOS (light icons)
     ),
   );
 

@@ -170,10 +170,12 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
       }
     });
 
-    return SafeArea(
-      child: Scaffold(
-        appBar: AppBar(title: Text('Add Task')),
-        body: KeyboardActions(
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Add Task'),
+      ),
+      body: SafeArea(
+        child: KeyboardActions(
           config: _buildKeyboardActionsConfig(context, colorScheme, isDarkMode),
           child: GestureDetector(
             // 화면 탭하면 키보드 닫기

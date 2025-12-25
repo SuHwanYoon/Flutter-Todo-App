@@ -58,69 +58,69 @@ class AllTasksScreen extends ConsumerWidget {
       });
     }
 
-    return SafeArea(
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('My Tasks'),
-          actions: [
-            // 전체 작업 관리 메뉴
-            PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert),
-              tooltip: 'Manage all tasks',
-              onSelected: (value) async {
-                if (userId == null) return;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Tasks'),
+        actions: [
+          // 전체 작업 관리 메뉴
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert),
+            tooltip: 'Manage all tasks',
+            onSelected: (value) async {
+              if (userId == null) return;
 
-                switch (value) {
-                  case 'complete_all':
-                    await _showCompleteAllDialog(
-                        context, ref, userId, taskAsyncValue);
-                    break;
-                  case 'incomplete_all':
-                    await _showIncompleteAllDialog(
-                        context, ref, userId, taskAsyncValue);
-                    break;
-                  case 'delete_all':
-                    await _showDeleteAllDialog(
-                        context, ref, userId, taskAsyncValue);
-                    break;
-                }
-              },
-              itemBuilder: (context) => [
-                const PopupMenuItem(
-                  value: 'complete_all',
-                  child: Row(
-                    children: [
-                      Icon(Icons.check_circle_outline, size: 20),
-                      SizedBox(width: 12),
-                      Text('Complete All'),
-                    ],
-                  ),
+              switch (value) {
+                case 'complete_all':
+                  await _showCompleteAllDialog(
+                      context, ref, userId, taskAsyncValue);
+                  break;
+                case 'incomplete_all':
+                  await _showIncompleteAllDialog(
+                      context, ref, userId, taskAsyncValue);
+                  break;
+                case 'delete_all':
+                  await _showDeleteAllDialog(
+                      context, ref, userId, taskAsyncValue);
+                  break;
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'complete_all',
+                child: Row(
+                  children: [
+                    Icon(Icons.check_circle_outline, size: 20),
+                    SizedBox(width: 12),
+                    Text('Complete All'),
+                  ],
                 ),
-                const PopupMenuItem(
-                  value: 'incomplete_all',
-                  child: Row(
-                    children: [
-                      Icon(Icons.radio_button_unchecked, size: 20),
-                      SizedBox(width: 12),
-                      Text('Incomplete All'),
-                    ],
-                  ),
+              ),
+              const PopupMenuItem(
+                value: 'incomplete_all',
+                child: Row(
+                  children: [
+                    Icon(Icons.radio_button_unchecked, size: 20),
+                    SizedBox(width: 12),
+                    Text('Incomplete All'),
+                  ],
                 ),
-                const PopupMenuItem(
-                  value: 'delete_all',
-                  child: Row(
-                    children: [
-                      Icon(Icons.delete_outline, color: Colors.red, size: 20),
-                      SizedBox(width: 12),
-                      Text('Delete All', style: TextStyle(color: Colors.red)),
-                    ],
-                  ),
+              ),
+              const PopupMenuItem(
+                value: 'delete_all',
+                child: Row(
+                  children: [
+                    Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                    SizedBox(width: 12),
+                    Text('Delete All', style: TextStyle(color: Colors.red)),
+                  ],
                 ),
-              ],
-            ),
-          ],
-        ),
-        body: Column(
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
           children: [
             // 정렬 UI
             Container(

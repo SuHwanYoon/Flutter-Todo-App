@@ -55,6 +55,10 @@ final lightTheme = ThemeData(
       fontWeight: FontWeight.bold,
       color: Colors.black,
     ),
+    elevation: 0.0,
+    scrolledUnderElevation: 0.0,
+    backgroundColor: Colors.white, // 스크롤 색상 변화 방지를 위해 명시적 색상 설정
+    surfaceTintColor: Colors.transparent, // 스크롤 시 색상 변화 방지
   ),
 );
 
@@ -74,5 +78,9 @@ final darkTheme = ThemeData(
       fontWeight: FontWeight.bold,
       color: Colors.white,
     ),
+    elevation: 0.0,
+    scrolledUnderElevation: 0.0,
+    backgroundColor: Colors.black, // 스크롤 색상 변화 방지를 위해 명시적 색상 설정
+    surfaceTintColor: Colors.transparent, // 스크롤 시 색상 변화 방지
   ),
 );

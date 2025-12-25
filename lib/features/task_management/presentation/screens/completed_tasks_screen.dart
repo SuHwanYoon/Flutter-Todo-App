@@ -12,7 +12,7 @@ class CompletedTasksScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-        // firebase의 User에서 현재 사용자의 ID를 가져옵니다.
+    // firebase의 User에서 현재 사용자의 ID를 가져옵니다.
     final userId = ref.watch(currentUserProvider)?.uid;
     // userId가 null이 아니면 loadCompletedTasksProvider를 사용하여 작업 목록을 비동기적으로 로드합니다.
     // completeTasksAsyncValue는 Provider를 watch하고 있기때문에
@@ -41,14 +41,16 @@ class CompletedTasksScreen extends ConsumerWidget {
       });
     }
 
-    return SafeArea(
-      child: Scaffold(
-        appBar: AppBar(title: Text('Complete Tasks')),
-        // 작업 목록을 표시하는 본문입니다.
-        // AsyncValue를 사용하여 비동기적으로 작업 목록을 로드하고 상태에 따라 UI를 업데이트합니다.
-        // value: taskAsyncValue를 전달하여 현재 상태를 반영합니다.
-        // data 콜백 함수는 작업 목록이 성공적으로 로드되었을 때 호출됩니다.
-        body: AsyncValueWidget<List<Task>>(
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Complete Tasks'),
+      ),
+      // 작업 목록을 표시하는 본문입니다.
+      // AsyncValue를 사용하여 비동기적으로 작업 목록을 로드하고 상태에 따라 UI를 업데이트합니다.
+      // value: taskAsyncValue를 전달하여 현재 상태를 반영합니다.
+      // data 콜백 함수는 작업 목록이 성공적으로 로드되었을 때 호출됩니다.
+      body: SafeArea(
+        child: AsyncValueWidget<List<Task>>(
           value: completeTasksAsyncValue,
           data: (tasks) {
             // 작업 목록이 비어있으면 'No tasks' 메시지를 표시합니다.
