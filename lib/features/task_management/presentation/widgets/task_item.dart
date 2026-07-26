@@ -449,24 +449,26 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                       color: colorScheme.onSurfaceVariant,
                       width: 2,
                     ),
-                    onChanged: (bool? value) {
+                    onChanged: (bool? value) async {
                       // 체크박스 상태 변경 액션
                       if (value == null) {
                         return;
                       } else {
-                        // isCompleted 상태가 변경되면 FirestoreRepository를 통해 업데이트합니다.
-                        // 현재로그인한 사용자의 id를 가져오고
-                        // ref.read를 사용하여 isCompleted 상태를 업데이트하기 위해서
-                        // firestoreRepositoryProvider 인스턴스를 가져오고
-                        // updateTaskCompletion 메서드를 호출해
                         final userId = ref.read(currentUserProvider)?.uid;
-                        ref
+                        await ref
                             .read(firestoreRepositoryProvider)
                             .updateTaskCompletion(
                               userId: userId,
                               taskId: widget.task.id,
                               isCompleted: value,
                             );
+
+                        // 작업 완료 시 해당 알림 취소 및 배지 동기화
+                        if (value) {
+                          await NotificationHelper.cancelNotification(
+                            widget.task.id.hashCode,
+                          );
+                        }
                       }
                     },
                   ),

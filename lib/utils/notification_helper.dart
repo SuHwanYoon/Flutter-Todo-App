@@ -5,27 +5,90 @@ import 'package:flutter/material.dart';
 
 /// Awesome Notifications 기반 알림 헬퍼 클래스
 class NotificationHelper {
+  /// 알림 터치/클릭 시 실행되는 이벤트 핸들러 (배지 1 차감)
+  @pragma("vm:entry-point")
+  static Future<void> onActionReceivedMethod(ReceivedAction receivedAction) async {
+    print('🔔 [Notification] 알림 터치됨: ID ${receivedAction.id}');
+    await decrementBadge();
+  }
+
+  /// 알림 스와이프/닫기 시 실행되는 이벤트 핸들러 (배지 1 차감)
+  @pragma("vm:entry-point")
+  static Future<void> onDismissActionReceivedMethod(ReceivedAction receivedAction) async {
+    print('🗑️ [Notification] 알림 닫힘/삭제됨: ID ${receivedAction.id}');
+    await decrementBadge();
+  }
+
   /// Awesome Notifications 초기화
   static Future<void> initialize() async {
-    await AwesomeNotifications().initialize(
-      null, // 기본 아이콘 사용
-      [
-        NotificationChannel(
-          channelKey: 'scheduled_channel',
-          channelName: 'Todo 알림',
-          channelDescription: '할일 예약 알림을 위한 채널',
-          defaultColor: const Color(0xFF4CAF50),
-          ledColor: Colors.green,
-          importance: NotificationImportance.Max,
-          channelShowBadge: true,
-          playSound: true,
-          enableVibration: true,
-        ),
-      ],
-      debug: true,
-    );
+    try {
+      await AwesomeNotifications().initialize(
+        null, // 기본 아이콘 사용
+        [
+          NotificationChannel(
+            channelKey: 'scheduled_channel',
+            channelName: 'Todo 알림',
+            channelDescription: '할일 예약 알림을 위한 채널',
+            defaultColor: const Color(0xFF4CAF50),
+            ledColor: Colors.green,
+            importance: NotificationImportance.Max,
+            channelShowBadge: true,
+            playSound: true,
+            enableVibration: true,
+          ),
+        ],
+        debug: true,
+      );
 
-    print('✅ [Notification] Awesome Notifications 초기화 완료');
+      // 알림 액션 및 닫기 리스너 등록
+      await AwesomeNotifications().setListeners(
+        onActionReceivedMethod: onActionReceivedMethod,
+        onDismissActionReceivedMethod: onDismissActionReceivedMethod,
+      );
+
+      // 앱 초기화 시 미확인 알림 수로 배지 동기화
+      await syncBadgeWithDisplayedNotifications();
+
+      print('✅ [Notification] Awesome Notifications 초기화 완료');
+    } catch (e) {
+      print('❌ [Notification] Awesome Notifications 초기화 중 오류 발생: $e');
+    }
+  }
+
+  /// 배지 수 1 차감 (0 이하일 경우 reset)
+  static Future<void> decrementBadge() async {
+    try {
+      final currentCount = await AwesomeNotifications().getGlobalBadgeCounter();
+      if (currentCount > 1) {
+        final newCount = currentCount - 1;
+        await AwesomeNotifications().setGlobalBadgeCounter(newCount);
+        print('🔢 [Notification] 배지 수 차감: $currentCount -> $newCount');
+      } else {
+        await AwesomeNotifications().resetGlobalBadge();
+        print('🔢 [Notification] 배지 수 0 초기화 완료');
+      }
+    } catch (e) {
+      print('⚠️ [Notification] 배지 차감 중 오류 발생: $e');
+    }
+  }
+
+  /// 현재 미확인 표시 알림 수로 배지 동기화 (플랫폼별 안전 처리)
+  static Future<void> syncBadgeWithDisplayedNotifications() async {
+    try {
+      if (Platform.isAndroid) {
+        final activeIds = await AwesomeNotifications().getAllActiveNotificationIdsOnStatusBar();
+        await AwesomeNotifications().setGlobalBadgeCounter(activeIds.length);
+        print('🔢 [Notification] Android 미확인 알림 수로 배지 동기화 완료: ${activeIds.length} 개');
+      } else if (Platform.isIOS) {
+        final currentCount = await AwesomeNotifications().getGlobalBadgeCounter();
+        if (currentCount <= 0) {
+          await AwesomeNotifications().resetGlobalBadge();
+        }
+        print('🔢 [Notification] iOS 배지 상태 확인 완료: $currentCount');
+      }
+    } catch (e) {
+      print('⚠️ [Notification] 배지 동기화 중 오류 발생 (앱 실행에 영향 없음): $e');
+    }
   }
 
   /// 알림 권한 요청
@@ -131,6 +194,7 @@ class NotificationHelper {
       );
 
       print('✅ [Notification] 알림 스케줄링 성공: ID $id');
+      // 예약 등록 시점에는 배지를 올리지 않고 실제 알림이 상단 알림센터에 생성될 때 배지가 반영됨
     } catch (e) {
       print('❌ [Notification] 알림 스케줄링 중 에러 발생: $e');
       rethrow;
@@ -141,12 +205,14 @@ class NotificationHelper {
   static Future<void> cancelNotification(int id) async {
     await AwesomeNotifications().cancel(id);
     print('🗑️ [Notification] 알림 취소됨: ID $id');
+    await syncBadgeWithDisplayedNotifications();
   }
 
   /// 모든 알림 취소
   static Future<void> cancelAllNotifications() async {
     await AwesomeNotifications().cancelAll();
     print('🗑️ [Notification] 모든 알림 취소됨');
+    await syncBadgeWithDisplayedNotifications();
   }
 
   /// 대기 중인 알림 목록 조회 (디버깅용)
