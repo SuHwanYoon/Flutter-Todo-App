@@ -8,7 +8,9 @@ import 'package:flutter_todo_app/features/task_management/data/notification_repo
 import 'package:flutter_todo_app/features/task_management/domain/task.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/controller/task_sort_controller.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/controller/firestore_controller.dart';
+import 'package:flutter_todo_app/features/task_management/presentation/screens/notifications_screen.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/widgets/task_item.dart';
+import 'package:flutter_todo_app/utils/notification_helper.dart';
 
 class AllTasksScreen extends ConsumerWidget {
   const AllTasksScreen({super.key});
@@ -39,11 +41,14 @@ class AllTasksScreen extends ConsumerWidget {
         ? const AsyncData<List<Task>>([])
         : ref.watch(loadTasksProvider(userId));
 
-    // 알림 시간순 정렬을 위한 알림 목록 (알림 정렬일 때만 사용)
-    final notificationsAsync =
-        userId != null && sortOption == TaskSortOption.notificationTime
-            ? ref.watch(loadNotificationsProvider(userId))
-            : null;
+    // 종모양 배지 및 알림 시간순 정렬을 위한 알림 목록
+    final notificationsAsync = userId != null
+        ? ref.watch(loadNotificationsProvider(userId))
+        : null;
+    final pastNotificationCount = notificationsAsync?.value
+            ?.where((n) => !n.notificationTime.isAfter(DateTime.now()))
+            .length ??
+        0;
 
     // userId가 null이 아닐 때만 provider를 listen합니다.
     if (userId != null) {
@@ -62,6 +67,22 @@ class AllTasksScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('My Tasks'),
         actions: [
+          IconButton(
+            tooltip: 'Notifications',
+            icon: Badge.count(
+              count: pastNotificationCount,
+              isLabelVisible: pastNotificationCount > 0,
+              child: const Icon(Icons.notifications_outlined),
+            ),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NotificationsScreen(),
+                ),
+              );
+            },
+          ),
           // 전체 작업 관리 메뉴
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert),
@@ -453,6 +474,7 @@ class AllTasksScreen extends ConsumerWidget {
             userId: userId,
             taskIds: taskIds,
           );
+      await NotificationHelper.cancelAllNotifications();
 
       // Task 삭제
       await ref.read(firestoreControllerProvider.notifier).batchDeleteTasks(

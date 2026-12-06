@@ -2,9 +2,26 @@ import 'dart:io';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Awesome Notifications 기반 알림 헬퍼 클래스
 class NotificationHelper {
+  static const MethodChannel _iosBadgeChannel = MethodChannel(
+    'com.flutter_todo_app/badge',
+  );
+
+  @visibleForTesting
+  static TargetPlatform? debugPlatformOverride;
+
+  static bool get _isAndroid =>
+      debugPlatformOverride != null
+          ? debugPlatformOverride == TargetPlatform.android
+          : Platform.isAndroid;
+
+  static bool get _isIOS =>
+      debugPlatformOverride != null
+          ? debugPlatformOverride == TargetPlatform.iOS
+          : Platform.isIOS;
   /// 알림 터치/클릭 시 실행되는 이벤트 핸들러 (배지 1 차감)
   @pragma("vm:entry-point")
   static Future<void> onActionReceivedMethod(ReceivedAction receivedAction) async {
@@ -75,19 +92,42 @@ class NotificationHelper {
   /// 현재 미확인 표시 알림 수로 배지 동기화 (플랫폼별 안전 처리)
   static Future<void> syncBadgeWithDisplayedNotifications() async {
     try {
-      if (Platform.isAndroid) {
-        final activeIds = await AwesomeNotifications().getAllActiveNotificationIdsOnStatusBar();
+      if (_isAndroid) {
+        final activeIds =
+            await AwesomeNotifications().getAllActiveNotificationIdsOnStatusBar();
         await AwesomeNotifications().setGlobalBadgeCounter(activeIds.length);
-        print('🔢 [Notification] Android 미확인 알림 수로 배지 동기화 완료: ${activeIds.length} 개');
-      } else if (Platform.isIOS) {
-        final currentCount = await AwesomeNotifications().getGlobalBadgeCounter();
-        if (currentCount <= 0) {
+        print(
+            '🔢 [Notification] Android 미확인 알림 수로 배지 동기화 완료: ${activeIds.length} 개');
+      } else if (_isIOS) {
+        final deliveredCount = await _iosBadgeChannel.invokeMethod<int>(
+              'syncBadgeWithDeliveredNotifications',
+            ) ??
+            0;
+        if (deliveredCount <= 0) {
           await AwesomeNotifications().resetGlobalBadge();
+        } else {
+          await AwesomeNotifications().setGlobalBadgeCounter(deliveredCount);
         }
-        print('🔢 [Notification] iOS 배지 상태 확인 완료: $currentCount');
+        print('🔢 [Notification] iOS 실제 알림센터 기준 배지 동기화 완료: $deliveredCount 개');
       }
     } catch (e) {
       print('⚠️ [Notification] 배지 동기화 중 오류 발생 (앱 실행에 영향 없음): $e');
+    }
+  }
+
+  /// 표시된 모든 알림과 앱 아이콘 배지를 0으로 초기화
+  static Future<void> clearDisplayedNotificationsAndResetBadge() async {
+    try {
+      await AwesomeNotifications().dismissAllNotifications();
+      if (_isIOS) {
+        await _iosBadgeChannel.invokeMethod<void>(
+          'clearAllDeliveredAndResetBadge',
+        );
+      }
+      await AwesomeNotifications().resetGlobalBadge();
+      print('🔢 [Notification] 표시된 알림 제거 및 배지 0 초기화 완료');
+    } catch (e) {
+      print('⚠️ [Notification] 배지 초기화 중 오류 발생: $e');
     }
   }
 
@@ -117,7 +157,7 @@ class NotificationHelper {
 
   /// Android에서 정확한 알람 권한 확인 (Android 12+)
   static Future<bool> canScheduleExactAlarms() async {
-    if (Platform.isAndroid) {
+    if (_isAndroid) {
       // Awesome Notifications는 자동으로 처리함
       print('🔔 [Notification] 정확한 알람 권한: 허용됨 ✅');
       return true;
@@ -194,7 +234,10 @@ class NotificationHelper {
       );
 
       print('✅ [Notification] 알림 스케줄링 성공: ID $id');
-      // 예약 등록 시점에는 배지를 올리지 않고 실제 알림이 상단 알림센터에 생성될 때 배지가 반영됨
+      // 예약 등록 시점에 iOS 배지가 선반영되지 않도록 실제 표시 중인 알림 수로 다시 동기화
+      if (_isIOS) {
+        await syncBadgeWithDisplayedNotifications();
+      }
     } catch (e) {
       print('❌ [Notification] 알림 스케줄링 중 에러 발생: $e');
       rethrow;
@@ -208,11 +251,11 @@ class NotificationHelper {
     await syncBadgeWithDisplayedNotifications();
   }
 
-  /// 모든 알림 취소
+  /// 모든 알림 취소 및 배지 초기화
   static Future<void> cancelAllNotifications() async {
     await AwesomeNotifications().cancelAll();
     print('🗑️ [Notification] 모든 알림 취소됨');
-    await syncBadgeWithDisplayedNotifications();
+    await clearDisplayedNotificationsAndResetBadge();
   }
 
   /// 대기 중인 알림 목록 조회 (디버깅용)
