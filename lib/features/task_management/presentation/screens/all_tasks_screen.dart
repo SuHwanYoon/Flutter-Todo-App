@@ -8,7 +8,9 @@ import 'package:flutter_todo_app/features/task_management/data/notification_repo
 import 'package:flutter_todo_app/features/task_management/domain/task.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/controller/task_sort_controller.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/controller/firestore_controller.dart';
+import 'package:flutter_todo_app/features/task_management/presentation/screens/notifications_screen.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/widgets/task_item.dart';
+import 'package:flutter_todo_app/utils/notification_helper.dart';
 
 class AllTasksScreen extends ConsumerWidget {
   const AllTasksScreen({super.key});
@@ -39,11 +41,14 @@ class AllTasksScreen extends ConsumerWidget {
         ? const AsyncData<List<Task>>([])
         : ref.watch(loadTasksProvider(userId));
 
-    // 알림 시간순 정렬을 위한 알림 목록 (알림 정렬일 때만 사용)
-    final notificationsAsync =
-        userId != null && sortOption == TaskSortOption.notificationTime
-            ? ref.watch(loadNotificationsProvider(userId))
-            : null;
+    // 종모양 배지 및 알림 시간순 정렬을 위한 알림 목록
+    final notificationsAsync = userId != null
+        ? ref.watch(loadNotificationsProvider(userId))
+        : null;
+    final pastNotificationCount = notificationsAsync?.value
+            ?.where((n) => !n.notificationTime.isAfter(DateTime.now()))
+            .length ??
+        0;
 
     // userId가 null이 아닐 때만 provider를 listen합니다.
     if (userId != null) {
@@ -58,69 +63,85 @@ class AllTasksScreen extends ConsumerWidget {
       });
     }
 
-    return SafeArea(
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('My Tasks'),
-          actions: [
-            // 전체 작업 관리 메뉴
-            PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert),
-              tooltip: 'Manage all tasks',
-              onSelected: (value) async {
-                if (userId == null) return;
-
-                switch (value) {
-                  case 'complete_all':
-                    await _showCompleteAllDialog(
-                        context, ref, userId, taskAsyncValue);
-                    break;
-                  case 'incomplete_all':
-                    await _showIncompleteAllDialog(
-                        context, ref, userId, taskAsyncValue);
-                    break;
-                  case 'delete_all':
-                    await _showDeleteAllDialog(
-                        context, ref, userId, taskAsyncValue);
-                    break;
-                }
-              },
-              itemBuilder: (context) => [
-                const PopupMenuItem(
-                  value: 'complete_all',
-                  child: Row(
-                    children: [
-                      Icon(Icons.check_circle_outline, size: 20),
-                      SizedBox(width: 12),
-                      Text('Complete All'),
-                    ],
-                  ),
-                ),
-                const PopupMenuItem(
-                  value: 'incomplete_all',
-                  child: Row(
-                    children: [
-                      Icon(Icons.radio_button_unchecked, size: 20),
-                      SizedBox(width: 12),
-                      Text('Incomplete All'),
-                    ],
-                  ),
-                ),
-                const PopupMenuItem(
-                  value: 'delete_all',
-                  child: Row(
-                    children: [
-                      Icon(Icons.delete_outline, color: Colors.red, size: 20),
-                      SizedBox(width: 12),
-                      Text('Delete All', style: TextStyle(color: Colors.red)),
-                    ],
-                  ),
-                ),
-              ],
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Tasks'),
+        actions: [
+          IconButton(
+            tooltip: 'Notifications',
+            icon: Badge.count(
+              count: pastNotificationCount,
+              isLabelVisible: pastNotificationCount > 0,
+              child: const Icon(Icons.notifications_outlined),
             ),
-          ],
-        ),
-        body: Column(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const NotificationsScreen(),
+                ),
+              );
+            },
+          ),
+          // 전체 작업 관리 메뉴
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert),
+            tooltip: 'Manage all tasks',
+            onSelected: (value) async {
+              if (userId == null) return;
+
+              switch (value) {
+                case 'complete_all':
+                  await _showCompleteAllDialog(
+                      context, ref, userId, taskAsyncValue);
+                  break;
+                case 'incomplete_all':
+                  await _showIncompleteAllDialog(
+                      context, ref, userId, taskAsyncValue);
+                  break;
+                case 'delete_all':
+                  await _showDeleteAllDialog(
+                      context, ref, userId, taskAsyncValue);
+                  break;
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'complete_all',
+                child: Row(
+                  children: [
+                    Icon(Icons.check_circle_outline, size: 20),
+                    SizedBox(width: 12),
+                    Text('Complete All'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'incomplete_all',
+                child: Row(
+                  children: [
+                    Icon(Icons.radio_button_unchecked, size: 20),
+                    SizedBox(width: 12),
+                    Text('Incomplete All'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'delete_all',
+                child: Row(
+                  children: [
+                    Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                    SizedBox(width: 12),
+                    Text('Delete All', style: TextStyle(color: Colors.red)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
           children: [
             // 정렬 UI
             Container(
@@ -453,6 +474,7 @@ class AllTasksScreen extends ConsumerWidget {
             userId: userId,
             taskIds: taskIds,
           );
+      await NotificationHelper.cancelAllNotifications();
 
       // Task 삭제
       await ref.read(firestoreControllerProvider.notifier).batchDeleteTasks(

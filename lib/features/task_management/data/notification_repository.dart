@@ -136,6 +136,24 @@ class NotificationRepository {
       await batch.commit();
     }
   }
+
+  /// Delete all notifications for a user (in Firestore batch chunks).
+  Future<void> deleteAllNotifications({required String userId}) async {
+    final querySnapshot = await _notificationsRef(userId).get();
+    if (querySnapshot.docs.isEmpty) return;
+
+    const batchLimit = 500;
+    for (var i = 0; i < querySnapshot.docs.length; i += batchLimit) {
+      final end = i + batchLimit > querySnapshot.docs.length
+          ? querySnapshot.docs.length
+          : i + batchLimit;
+      final batch = _firestore.batch();
+      for (final doc in querySnapshot.docs.sublist(i, end)) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+    }
+  }
 }
 
 @Riverpod(keepAlive: true)

@@ -7,7 +7,7 @@ part of 'firestore_controller.dart';
 // **************************************************************************
 
 String _$firestoreControllerHash() =>
-    r'3f9e261c3292f39f93bf87e42a62589763fac093';
+    r'24cb87322c8be6e5d945739c391807e7e02cbdf3';
 
 /// See also [FirestoreController].
 @ProviderFor(FirestoreController)

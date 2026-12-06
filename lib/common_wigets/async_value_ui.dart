@@ -3,6 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_todo_app/utils/app_styles.dart';
 
+// 검증 메시지들을 중앙에서 관리
+class ValidationMessages {
+  static const String requiredField = 'Please fill in all fields';
+  static const String invalidEmail = 'Please enter a valid email address';
+  static const String weakPassword = 'Password must be at least 6 characters';
+
+  // 성공 메시지들
+  static const String taskDeleted = 'Task deleted successfully.';
+  static const String taskUpdated = 'Task updated successfully.';
+  static const String taskAdded = 'Task added successfully.';
+}
+
 // 기존클래스에 추가할 확장
 // 이 확장은 AsyncValue타입에 한해서 적용한다
 // riverpod로 AsyncValue를 참조하면 이 확장의 메서드를 사용할 수 있다.
@@ -30,7 +42,7 @@ extension AsyncValueUi on AsyncValue {
                 // ElevatedButton은 눌렀을 때 약간의 음영 효과가 있는 버튼
                 // onPressed는 버튼이 눌렸을 때 실행되는 콜백 함수
                 // Navigator.pop(context)는 현재 화면을 닫는 역할
-                // child는 버튼 안에 들어가는 위젯 
+                // child는 버튼 안에 들어가는 위젯
                 ElevatedButton(
                   onPressed: () => Navigator.pop(context),
                   child: Text('Close', style: Appstyles.normalTextStyle),

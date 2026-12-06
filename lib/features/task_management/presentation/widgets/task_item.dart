@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/common_wigets/async_value_ui.dart';
 import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
 import 'package:flutter_todo_app/features/task_management/data/firestore_repository.dart';
 import 'package:flutter_todo_app/features/task_management/data/notification_repository.dart';
@@ -11,7 +12,8 @@ import 'package:flutter_todo_app/utils/app_styles.dart';
 import 'package:flutter_todo_app/utils/priority_colors.dart';
 import 'package:flutter_todo_app/utils/size_config.dart';
 import 'package:flutter_todo_app/utils/notification_helper.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart' as picker;
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
+    as picker;
 import 'package:intl/intl.dart';
 
 // intl 패키지를 사용하여 날짜 형식을 지정합니다.
@@ -83,10 +85,9 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                 return;
               }
               // 2. 연관된 알림 먼저 삭제
-              await ref.read(notificationRepositoryProvider).deleteNotificationsForTask(
-                userId: userId,
-                taskId: taskId,
-              );
+              await ref
+                  .read(notificationRepositoryProvider)
+                  .deleteNotificationsForTask(userId: userId, taskId: taskId);
               await NotificationHelper.cancelNotification(taskId.hashCode);
 
               // 3. Task 삭제
@@ -95,7 +96,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                   .deleteTask(userId: userId, taskId: taskId);
               // MainScreen에서 SnackBar를 표시하도록 요청합니다.
               mainScreenKey.currentState?.showSnackBar(
-                'Task가 성공적으로 삭제되었습니다.',
+                ValidationMessages.taskDeleted,
                 backgroundColor: Colors.red,
               );
               // 3. 저장해둔 navigator를 사용하여 다이얼로그 닫기
@@ -172,13 +173,13 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                   );
               // MainScreen에서 SnackBar를 표시하도록 요청합니다.
               mainScreenKey.currentState?.showSnackBar(
-                'Task가 성공적으로 수정되었습니다.',
+                ValidationMessages.taskUpdated,
                 backgroundColor: Colors.blue,
               );
               // 3. 저장해둔 navigator를 사용하여 다이얼로그 닫기
               navigator.pop();
             },
-            child: const Text('Update', style: TextStyle(color: Colors.blue),),
+            child: const Text('Update', style: TextStyle(color: Colors.blue)),
           ),
         ],
       ),
@@ -221,14 +222,18 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                     final updatedNotification = notification.copyWith(
                       notificationTime: newTime,
                     );
-                    await ref.read(notificationRepositoryProvider).updateNotification(
-                      userId: userId,
-                      notificationId: notification.id,
-                      notification: updatedNotification,
-                    );
+                    await ref
+                        .read(notificationRepositoryProvider)
+                        .updateNotification(
+                          userId: userId,
+                          notificationId: notification.id,
+                          notification: updatedNotification,
+                        );
 
                     // 2. 기존 알림 취소 후 새로 스케줄링
-                    await NotificationHelper.cancelNotification(notification.taskId.hashCode);
+                    await NotificationHelper.cancelNotification(
+                      notification.taskId.hashCode,
+                    );
                     await NotificationHelper.scheduleNotification(
                       id: notification.taskId.hashCode,
                       title: widget.task.title,
@@ -249,13 +254,17 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                 if (userId == null) return;
 
                 // 1. Firestore에서 알림 삭제
-                await ref.read(notificationRepositoryProvider).deleteNotification(
-                  userId: userId,
-                  notificationId: notification.id,
-                );
+                await ref
+                    .read(notificationRepositoryProvider)
+                    .deleteNotification(
+                      userId: userId,
+                      notificationId: notification.id,
+                    );
 
                 // 2. 예약된 로컬 알림 취소
-                await NotificationHelper.cancelNotification(notification.taskId.hashCode);
+                await NotificationHelper.cancelNotification(
+                  notification.taskId.hashCode,
+                );
               },
             ),
           ],
@@ -276,10 +285,9 @@ class _TaskItemState extends ConsumerState<TaskItem> {
 
     // Get userId and notification for this task
     final userId = ref.watch(currentUserProvider)?.uid ?? '';
-    final notificationAsync = ref.watch(taskNotificationProvider(
-      userId: userId,
-      taskId: widget.task.id,
-    ));
+    final notificationAsync = ref.watch(
+      taskNotificationProvider(userId: userId, taskId: widget.task.id),
+    );
 
     // 다크 모드 여부 확인
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
@@ -290,7 +298,9 @@ class _TaskItemState extends ConsumerState<TaskItem> {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8.0),
-        color: isDarkMode ? colorScheme.surfaceContainerHighest : Colors.grey[300],
+        color: isDarkMode
+            ? colorScheme.surfaceContainerHighest
+            : Colors.grey[300],
       ),
       child: Row(
         children: [
@@ -321,7 +331,8 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                 Row(
                   children: [
                     // priority 표시 박스
-                    Flexible( // Flexible로 감싸서 공간을 유연하게 할당
+                    Flexible(
+                      // Flexible로 감싸서 공간을 유연하게 할당
                       flex: 1,
                       child: Container(
                         alignment: Alignment.center,
@@ -373,13 +384,12 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                                     size: 16,
                                     color: Colors.white,
                                   ),
-                                  SizedBox(
-                                    width: 4.0,
-                                  ),
+                                  SizedBox(width: 4.0),
                                   Flexible(
                                     child: Text(
                                       formatNotificationDateTime(
-                                          notification.notificationTime),
+                                        notification.notificationTime,
+                                      ),
                                       style: Appstyles.normalTextStyle.copyWith(
                                         color: Colors.white,
                                       ),
@@ -439,24 +449,26 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                       color: colorScheme.onSurfaceVariant,
                       width: 2,
                     ),
-                    onChanged: (bool? value) {
+                    onChanged: (bool? value) async {
                       // 체크박스 상태 변경 액션
                       if (value == null) {
                         return;
                       } else {
-                        // isCompleted 상태가 변경되면 FirestoreRepository를 통해 업데이트합니다.
-                        // 현재로그인한 사용자의 id를 가져오고
-                        // ref.read를 사용하여 isCompleted 상태를 업데이트하기 위해서
-                        // firestoreRepositoryProvider 인스턴스를 가져오고
-                        // updateTaskCompletion 메서드를 호출해
                         final userId = ref.read(currentUserProvider)?.uid;
-                        ref
+                        await ref
                             .read(firestoreRepositoryProvider)
                             .updateTaskCompletion(
                               userId: userId,
                               taskId: widget.task.id,
                               isCompleted: value,
                             );
+
+                        // 작업 완료 시 해당 알림 취소 및 배지 동기화
+                        if (value) {
+                          await NotificationHelper.cancelNotification(
+                            widget.task.id.hashCode,
+                          );
+                        }
                       }
                     },
                   ),

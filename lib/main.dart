@@ -22,17 +22,19 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   // Awesome Notifications 초기화
-  await NotificationHelper.initialize();
+  try {
+    await NotificationHelper.initialize();
+  } catch (e) {
+    print('⚠️ [Notification] 알림 초기화 중 예외 발생 (앱 정상 실행): $e');
+  }
 
-  // 시스템 UI 오버레이 스타일을 설정하여 상단 상태 표시줄의 색상을 지정합니다.
-  // 이 코드는 iOS와 Android 모두에서 일관된 상태 표시줄 스타일을 보장합니다.
+  // 시스템 UI 오버레이 스타일을 설정하여 상단 상태 표시줄의 배경을 투명하게 만듭니다.
+  // AppBar의 배경색이 상태 표시줄 영역까지 자연스럽게 확장되도록 합니다.
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
-      // 상태 표시줄의 배경색을 초록색으로 설정합니다. (주로 Android에서 사용)
-      statusBarColor: Colors.green,
-      // 상태 표시줄의 아이콘(시간, 배터리 등) 색상을 밝게 설정합니다. (어두운 배경에 적합)
-      statusBarIconBrightness: Brightness.light, // Android
-      statusBarBrightness: Brightness.dark, // iOS
+      statusBarColor: Colors.blue, // For diagnostics
+      statusBarIconBrightness: Brightness.light, // For Android (light icons)
+      statusBarBrightness: Brightness.dark, // For iOS (light icons)
     ),
   );
 
@@ -43,30 +45,44 @@ void main() async {
 }
 
 // MyApp 클래스는 앱의 루트(root) 위젯입니다.
-// ConsumerWidget을 상속받아 Riverpod의 Provider를 구독(watch)할 수 있습니다.
-// 구독이라는것은 Provider의 상태가 변경될 때마다 이 위젯이 다시 그려지도록 하는 것입니다.
-class MyApp extends ConsumerWidget {
-  // 생성자. super.key는 부모 클래스에 key를 전달하는 역할을 합니다.
-  // 여기에서 부모클래스는 ConsumerWidget입니다.
+// ConsumerStatefulWidget 상속으로 앱 라이프사이클(onResume) 감지 및 배지 동기화 처리
+class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
 
-  // 이 위젯이 화면에 어떻게 보일지를 정의하는 build 메소드입니다.
-  // context: 위젯 트리에 대한 정보
-  // ref: Riverpod의 Provider에 접근하기 위한 객체
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends ConsumerState<MyApp> {
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () {
+        NotificationHelper.syncBadgeWithDisplayedNotifications();
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // 현재 테마 모드 가져오기
     final themeMode = ref.watch(appThemeModeProvider);
 
     // MaterialApp.router는 GoRouter와 같은 라우팅 패키지를 사용할 때 쓰는 위젯입니다.
     return MaterialApp.router(
       // 라우팅 설정을 지정합니다.
-      // ref.watch(goRouterProvider)는 goRouterProvider의 상태가 변경될 때마다
-      // 이 위젯을 다시 그리도록 합니다.
       routerConfig: ref.watch(goRouterProvider),
 
       // 앱의 제목을 설정합니다. (예: 앱 전환기에서 보임)
-      // 앱 전환기는 사용자가 현재 실행 중인 앱들을 볼 수 있는 화면입니다.
       title: 'Todo App',
 
       // 디버그 모드일 때 화면 오른쪽 위에 표시되는 'DEBUG' 배너를 숨깁니다.

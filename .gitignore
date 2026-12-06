@@ -4,13 +4,8 @@
 *.pyc
 *.swp
 .DS_Store
-CLAUDE.md
-GEMINI.md
-APPLE_LOGIN_DEBUG_SUMMARY.md
-ANDROID_NOTIFICATION_FIX.md
-SOLUTION_SUMMARY.md
-TEST_GUIDE.md
-PORTFOLIO.md
+docs/
+build_log.txt
 .claude/
 android/build
 .atom/

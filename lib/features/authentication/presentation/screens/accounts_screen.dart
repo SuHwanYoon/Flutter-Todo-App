@@ -14,25 +14,25 @@ class AccountsScreen extends ConsumerWidget {
     final currentUser = ref.watch(currentUserProvider);
     final colorScheme = Theme.of(context).colorScheme;
 
-    return SafeArea(
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('My Account'),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.settings),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const SettingsScreen(),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-        body: Center(
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Account'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const SettingsScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -46,7 +46,11 @@ class AccountsScreen extends ConsumerWidget {
                 ),
               ),
               SizedBox(height: 20),
-              Icon(Icons.account_circle, size: 100, color: colorScheme.primary),
+              Icon(
+                Icons.account_circle,
+                size: 100,
+                color: colorScheme.primary,
+              ),
               Text(
                 currentUser?.email ?? 'N/A',
                 style: TextStyle(color: colorScheme.onSurfaceVariant),
@@ -61,7 +65,9 @@ class AccountsScreen extends ConsumerWidget {
                       title: Text(
                         'Are you sure you want to sign out?',
                         style: Appstyles.normalTextStyle.copyWith(
-                          color: Theme.of(dialogContext).colorScheme.onSurface,
+                          color: Theme.of(
+                            dialogContext,
+                          ).colorScheme.onSurface,
                         ),
                       ),
                       icon: const Icon(
@@ -75,7 +81,9 @@ class AccountsScreen extends ConsumerWidget {
                           child: Text(
                             'Cancel',
                             style: Appstyles.normalTextStyle.copyWith(
-                              color: Theme.of(dialogContext).colorScheme.onSurface,
+                              color: Theme.of(
+                                dialogContext,
+                              ).colorScheme.onSurface,
                             ),
                           ),
                         ),
@@ -93,8 +101,9 @@ class AccountsScreen extends ConsumerWidget {
                           },
                           child: Text(
                             'Sign Out',
-                            style:
-                                Appstyles.normalTextStyle.copyWith(color: Colors.red),
+                            style: Appstyles.normalTextStyle.copyWith(
+                              color: Colors.red,
+                            ),
                           ),
                         ),
                       ],

@@ -12,7 +12,8 @@ import 'package:flutter_todo_app/utils/app_styles.dart';
 import 'package:flutter_todo_app/utils/size_config.dart';
 import 'package:flutter_todo_app/utils/priority_colors.dart';
 import 'package:flutter_todo_app/utils/notification_helper.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart' as picker;
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
+    as picker;
 import 'package:app_settings/app_settings.dart';
 import 'package:keyboard_actions/keyboard_actions.dart';
 
@@ -142,7 +143,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
     final state = ref.watch(firestoreControllerProvider);
 
     // 비동기 상태에 따라 UI를 업데이트합니다.
-    // 오류가 발생하면 알림 대화상자를 표시합니다. 
+    // 오류가 발생하면 알림 대화상자를 표시합니다.
     ref.listen<AsyncValue>(firestoreControllerProvider, (previous, state) {
       state.showAlertDialogOnError(context);
       // 작업 추가가 성공적으로 완료되었는지 확인합니다.
@@ -153,7 +154,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
         mainScreenKey.currentState?.changeTab(0);
         // MainScreen에서 SnackBar를 표시하도록 요청합니다.
         mainScreenKey.currentState?.showSnackBar(
-          'Task가 성공적으로 작성되었습니다.',
+          ValidationMessages.taskAdded,
           backgroundColor: Colors.green,
         );
         // 작업 추가가 완료되었으므로 입력 필드를 초기화합니다.
@@ -169,14 +170,12 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
       }
     });
 
-    return SafeArea(
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            'Add Task',
-          ),
-        ),
-        body: KeyboardActions(
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Add Task'),
+      ),
+      body: SafeArea(
+        child: KeyboardActions(
           config: _buildKeyboardActionsConfig(context, colorScheme, isDarkMode),
           child: GestureDetector(
             // 화면 탭하면 키보드 닫기
@@ -186,300 +185,315 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                 padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 8.0),
                 child: Column(
                   children: [
-              // 작업 제목을 입력받는 위젯입니다.
-              TitleDescription(
-                title: ' Task Title',
-                prefixIcon: Icons.notes,
-                hintText: 'Enter task title',
-                maxLines: 1,
-                controller: _titleController,
-              ),
-              SizedBox(height: SizeConfig.getProportionateHeight(20.0)),
-              // 작업 설명을 입력받는 위젯입니다.
-              TitleDescription(
-                title: ' Task Description',
-                prefixIcon: Icons.description,
-                hintText: 'Enter task description',
-                minLines: 4,
-                maxLines: 6,
-                maxLength: 100,
-                showCharacterCount: true,
-                controller: _descriptionController,
-                focusNode: _descriptionFocusNode,
-              ),
-              SizedBox(height: SizeConfig.getProportionateHeight(20.0)),
-              // 우선순위를 선택하는 위젯입니다. Wrap 위젯을 사용하여 화면 크기 및 폰트 크기에 따라 유연하게 반응합니다.
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Priority',
-                    style: Appstyles.headingTextStyle.copyWith(
-                      fontSize: SizeConfig.getProportionateHeight(18),
-                      color: colorScheme.onSurface,
+                    // 작업 제목을 입력받는 위젯입니다.
+                    TitleDescription(
+                      title: ' Task Title',
+                      prefixIcon: Icons.notes,
+                      hintText: 'Enter task title',
+                      maxLines: 1,
+                      controller: _titleController,
                     ),
-                  ),
-                  SizedBox(height: SizeConfig.getProportionateHeight(8)),
-                  Wrap(
-                    spacing: SizeConfig.getProportionateWidth(8.0), // 버튼들 사이의 가로 간격
-                    runSpacing: SizeConfig.getProportionateHeight(8.0), // 줄바꿈 시 세로 간격
-                    children: List<Widget>.generate(
-                      _priorities.length,
-                      (index) {
-                        final priority = _priorities[index];
-                        return GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _selectedPriorityIndex = index;
-                            });
-                          },
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              vertical: SizeConfig.getProportionateHeight(10.0),
-                              horizontal: SizeConfig.getProportionateWidth(20.0),
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                              // 선택된 우선순위에 따라 버튼 색상을 변경합니다.
-                              color: _selectedPriorityIndex == index
-                                  ? PriorityColors.getColor(priority)
-                                  : Colors.grey,
-                            ),
-                            child: Text(
-                              priority,
-                              style: Appstyles.normalTextStyle.copyWith(
-                                // 선택된 우선순위에 따라 텍스트 색상을 변경합니다.
-                                color: _selectedPriorityIndex == index
-                                    ? Colors.white
-                                    : colorScheme.onSurface,
-                                fontSize: 16, // 기본 폰트 크기를 약간 줄여 반응성에 더 유리하게 합니다.
-                              ),
-                            ),
-                          ),
-                        );
-                      },
+                    SizedBox(height: SizeConfig.getProportionateHeight(20.0)),
+                    // 작업 설명을 입력받는 위젯입니다.
+                    TitleDescription(
+                      title: ' Task Description',
+                      prefixIcon: Icons.description,
+                      hintText: 'Enter task description',
+                      minLines: 4,
+                      maxLines: 6,
+                      maxLength: 100,
+                      showCharacterCount: true,
+                      controller: _descriptionController,
+                      focusNode: _descriptionFocusNode,
                     ),
-                  ),
-                ],
-              ),
-              SizedBox(height: SizeConfig.getProportionateHeight(20.0)),
-              // Notification settings
-              Row(
-                children: [
-                  Icon(Icons.notifications, size: 24, color: colorScheme.onSurface),
-                  SizedBox(width: 8),
-                  Text(
-                    'Notification',
-                    style: Appstyles.headingTextStyle.copyWith(
-                      fontSize: SizeConfig.getProportionateHeight(18),
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                  Spacer(),
-                  Switch(
-                    value: _notificationEnabled,
-                    onChanged: (value) async {
-                      if (value) {
-                        // 1. 일반 알림 권한 요청
-                        final bool notificationGranted =
-                            await NotificationHelper.requestNotificationPermission();
-                        if (!mounted) return;
-
-                        if (!notificationGranted) {
-                          _showPermissionDeniedDialog();
-                          return;
-                        }
-
-                        // 2. 정확한 알람 권한 확인 (Android 전용)
-                        final bool exactAlarmGranted =
-                            await NotificationHelper.canScheduleExactAlarms();
-                        if (!mounted) return;
-
-                        if (!exactAlarmGranted) {
-                          _showExactAlarmPermissionDialog();
-                          return;
-                        }
-                        
-                        // 모든 권한이 허용된 경우
-                        setState(() {
-                          _notificationEnabled = true;
-                        });
-
-                      } else {
-                        // 스위치 OFF
-                        setState(() {
-                          _notificationEnabled = false;
-                          _selectedNotificationTime = null;
-                        });
-                      }
-                    },
-                  ),
-                ],
-              ),
-              if (_notificationEnabled) ...[
-                SizedBox(height: SizeConfig.getProportionateHeight(12.0)),
-                InkWell(
-                  onTap: _selectNotificationDateTime,
-                  child: Container(
-                    padding: EdgeInsets.all(SizeConfig.getProportionateHeight(12)),
-                    decoration: BoxDecoration(
-                      color: isDarkMode
-                          ? colorScheme.surfaceContainerHighest
-                          : Colors.grey[200],
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: colorScheme.outline),
-                    ),
-                    child: Row(
+                    SizedBox(height: SizeConfig.getProportionateHeight(20.0)),
+                    // 우선순위를 선택하는 위젯입니다. Wrap 위젯을 사용하여 화면 크기 및 폰트 크기에 따라 유연하게 반응합니다.
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.access_time, color: colorScheme.primary),
-                        SizedBox(width: 12),
                         Text(
-                          _selectedNotificationTime == null
-                              ? 'Select notification time'
-                              : '${_selectedNotificationTime!.year}-${_selectedNotificationTime!.month.toString().padLeft(2, '0')}-${_selectedNotificationTime!.day.toString().padLeft(2, '0')} ${_selectedNotificationTime!.hour.toString().padLeft(2, '0')}:${_selectedNotificationTime!.minute.toString().padLeft(2, '0')}',
-                          style: Appstyles.normalTextStyle.copyWith(
-                            color: _selectedNotificationTime == null
-                                ? colorScheme.onSurfaceVariant
-                                : colorScheme.onSurface,
+                          'Priority',
+                          style: Appstyles.headingTextStyle.copyWith(
+                            fontSize: SizeConfig.getProportionateHeight(18),
+                            color: colorScheme.onSurface,
                           ),
+                        ),
+                        SizedBox(height: SizeConfig.getProportionateHeight(8)),
+                        Wrap(
+                          spacing: SizeConfig.getProportionateWidth(
+                            8.0,
+                          ), // 버튼들 사이의 가로 간격
+                          runSpacing: SizeConfig.getProportionateHeight(
+                            8.0,
+                          ), // 줄바꿈 시 세로 간격
+                          children: List<Widget>.generate(_priorities.length, (
+                            index,
+                          ) {
+                            final priority = _priorities[index];
+                            return GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _selectedPriorityIndex = index;
+                                });
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  vertical: SizeConfig.getProportionateHeight(
+                                    10.0,
+                                  ),
+                                  horizontal: SizeConfig.getProportionateWidth(
+                                    20.0,
+                                  ),
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  // 선택된 우선순위에 따라 버튼 색상을 변경합니다.
+                                  color: _selectedPriorityIndex == index
+                                      ? PriorityColors.getColor(priority)
+                                      : Colors.grey,
+                                ),
+                                child: Text(
+                                  priority,
+                                  style: Appstyles.normalTextStyle.copyWith(
+                                    // 선택된 우선순위에 따라 텍스트 색상을 변경합니다.
+                                    color: _selectedPriorityIndex == index
+                                        ? Colors.white
+                                        : colorScheme.onSurface,
+                                    fontSize:
+                                        16, // 기본 폰트 크기를 약간 줄여 반응성에 더 유리하게 합니다.
+                                  ),
+                                ),
+                              ),
+                            );
+                          }),
                         ),
                       ],
                     ),
-                  ),
-                ),
-              ],
-              SizedBox(height: SizeConfig.getProportionateHeight(20.0)),
-              // ==================== 임시 디버그 버튼 ====================
-              // ElevatedButton(
-              //   onPressed: () async {
-              //     print("--- 🐛 DEBUG BUTTON TAPPED ---");
+                    SizedBox(height: SizeConfig.getProportionateHeight(20.0)),
+                    // Notification settings
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.notifications,
+                          size: 24,
+                          color: colorScheme.onSurface,
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          'Notification',
+                          style: Appstyles.headingTextStyle.copyWith(
+                            fontSize: SizeConfig.getProportionateHeight(18),
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                        Spacer(),
+                        Switch(
+                          value: _notificationEnabled,
+                          onChanged: (value) async {
+                            if (value) {
+                              // 1. 일반 알림 권한 요청
+                              final bool notificationGranted =
+                                  await NotificationHelper.requestNotificationPermission();
+                              if (!mounted) return;
 
-              //     final bool notificationGranted = await NotificationHelper.requestNotificationPermission();
-              //     print("1. 일반 알림 권한 상태: $notificationGranted");
+                              if (!notificationGranted) {
+                                _showPermissionDeniedDialog();
+                                return;
+                              }
 
-              //     final bool exactAlarmGranted = await NotificationHelper.canScheduleExactAlarms();
-              //     print("2. 정확한 알람 권한 상태: $exactAlarmGranted");
+                              // 2. 정확한 알람 권한 확인 (Android 전용)
+                              final bool exactAlarmGranted =
+                                  await NotificationHelper.canScheduleExactAlarms();
+                              if (!mounted) return;
 
-              //     if (!mounted) return;
+                              if (!exactAlarmGranted) {
+                                _showExactAlarmPermissionDialog();
+                                return;
+                              }
 
-              //     if (!notificationGranted) {
-              //       print("-> 일반 알림 권한이 필요합니다. 다이얼로그 표시.");
-              //       _showPermissionDeniedDialog();
-              //     } else if (!exactAlarmGranted) {
-              //       print("-> 정확한 알람 권한이 필요합니다. 다이얼로그 표시.");
-              //       _showExactAlarmPermissionDialog();
-              //     } else {
-              //       print("✅ 모든 필수 권한이 허용된 상태입니다.");
-              //       showDialog(
-              //         context: context,
-              //         builder: (context) => const AlertDialog(
-              //           title: Text('권한 확인'),
-              //           content: Text('필수 알림 권한이 모두 허용되어 있습니다.'),
-              //         ),
-              //       );
-              //     }
-              //   },
-              //   child: const Text('Debug: Check Permissions'),
-              // ),
-              // SizedBox(height: SizeConfig.getProportionateHeight(10.0)),
-              // ========================================================
-              // InkWell 위젯은 탭 이벤트를 감지하는 위젯입니다.
-              // 'Add Task' 버튼입니다.
-              // onTap 속성은 사용자가 버튼을 탭했을 때 실행될 콜백 함수를 정의합니다.
-              InkWell(
-                onTap: () async {
-                  final title = _titleController.text.trim();
-                  final description = _descriptionController.text.trim();
-                  String priority = _priorities[_selectedPriorityIndex];
-                  DateTime date = DateTime.now();
-
-                  final myTask = Task(
-                    title: title,
-                    description: description,
-                    priority: priority,
-                    date: date,
-                  );
-                  // ref.listen에서 상태 초기화가 먼저 일어날 수 있으므로
-                  // notification 값을 미리 저장해둡니다.
-                  final shouldSaveNotification = _notificationEnabled;
-                  final notificationTime = _selectedNotificationTime;
-
-                  // 사용자가 add task버튼을 누르면
-                  // FirestoreController를 통해 새로운 작업을 추가합니다.
-                  // userId와 myTask 객체를 전달하여 특정 사용자에게 작업을 연결합니다.
-                  final taskId = await ref.read(firestoreControllerProvider.notifier).addTask(
-                        userId: userId,
-                        task: myTask,
-                      );
-
-                  // If notification is enabled and taskId was created successfully
-                  if (shouldSaveNotification &&
-                      notificationTime != null &&
-                      taskId != null) {
-                    final notification = TaskNotification(
-                      taskId: taskId,
-                      notificationTime: notificationTime,
-                    );
-
-                    // Firestore에 알림 정보 저장
-                    await ref.read(notificationRepositoryProvider).addNotification(
-                      userId: userId,
-                      notification: notification,
-                    );
-
-                    // 실제 로컬 알림 스케줄링
-                    await NotificationHelper.scheduleNotification(
-                      id: taskId.hashCode,  // taskId를 기반으로 고유 ID 생성
-                      title: title,          // Task 제목
-                      scheduledTime: notificationTime,
-                      payload: taskId,       // 알림 탭 시 taskId 전달
-                    );
-
-                    //  즉시 알림 (알림 시스템 작동 확인용)
-                    final formattedTime = '${notificationTime.year}-${notificationTime.month.toString().padLeft(2, '0')}-${notificationTime.day.toString().padLeft(2, '0')} ${notificationTime.hour.toString().padLeft(2, '0')}:${notificationTime.minute.toString().padLeft(2, '0')}';
-                    await NotificationHelper.showNotification(
-                      id: 9999,
-                      title: '✅ 알림예약',
-                      body: '"$title"의 알림이 $formattedTime에 예약되었습니다!',
-                    );
-
-                    // 🧪 추가 테스트: 10초 후 알림 (에뮬레이터 테스트용)
-                    // await NotificationHelper.scheduleNotification(
-                    //   id: 8888,
-                    //   title: '🧪 10초 테스트',
-                    //   scheduledTime: DateTime.now().add(const Duration(seconds: 10)),
-                    // );
-
-                    // 🐛 디버그: 대기 중인 알림 확인
-                    // await NotificationHelper.checkPendingNotifications();
-                  }
-                },
-                child: Container(
-                  alignment: Alignment.center,
-                  height: SizeConfig.getProportionateHeight(50),
-                  width: SizeConfig.screenWidth,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: Colors.green,
-                  ),
-                  // 버튼 내부의 내용을 조건에 따라 다르게 표시합니다.
-                  // 로딩 중일 때는 CircularProgressIndicator를 표시하고, 아닐 때는 Row를 표시합니다.
-                  child: state.isLoading? const CircularProgressIndicator() : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    // 'Add Task' 버튼 내부에 아이콘과 텍스트를 배치합니다.
-                    children: [
-                      const Icon(Icons.add, color: Colors.white, size: 30),
-                      Text(
-                        'Add Task',
-                        style: Appstyles.normalTextStyle.copyWith(
-                          color: Colors.white,
-                          fontSize: 20,
+                              // 모든 권한이 허용된 경우
+                              setState(() {
+                                _notificationEnabled = true;
+                              });
+                            } else {
+                              // 스위치 OFF
+                              setState(() {
+                                _notificationEnabled = false;
+                                _selectedNotificationTime = null;
+                              });
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                    if (_notificationEnabled) ...[
+                      SizedBox(height: SizeConfig.getProportionateHeight(12.0)),
+                      InkWell(
+                        onTap: _selectNotificationDateTime,
+                        child: Container(
+                          padding: EdgeInsets.all(
+                            SizeConfig.getProportionateHeight(12),
+                          ),
+                          decoration: BoxDecoration(
+                            color: isDarkMode
+                                ? colorScheme.surfaceContainerHighest
+                                : Colors.grey[200],
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: colorScheme.outline),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.access_time,
+                                color: colorScheme.primary,
+                              ),
+                              SizedBox(width: 12),
+                              Text(
+                                _selectedNotificationTime == null
+                                    ? 'Select notification time'
+                                    : '${_selectedNotificationTime!.year}-${_selectedNotificationTime!.month.toString().padLeft(2, '0')}-${_selectedNotificationTime!.day.toString().padLeft(2, '0')} ${_selectedNotificationTime!.hour.toString().padLeft(2, '0')}:${_selectedNotificationTime!.minute.toString().padLeft(2, '0')}',
+                                style: Appstyles.normalTextStyle.copyWith(
+                                  color: _selectedNotificationTime == null
+                                      ? colorScheme.onSurfaceVariant
+                                      : colorScheme.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
-                  ),
-                ),
-              ),
+                    SizedBox(height: SizeConfig.getProportionateHeight(20.0)),
+                    // ==================== 임시 디버그 버튼 ====================
+                    // ElevatedButton(
+                    //   onPressed: () async {
+                    //     print("--- 🐛 DEBUG BUTTON TAPPED ---");
+
+                    //     final bool notificationGranted = await NotificationHelper.requestNotificationPermission();
+                    //     print("1. 일반 알림 권한 상태: $notificationGranted");
+
+                    //     final bool exactAlarmGranted = await NotificationHelper.canScheduleExactAlarms();
+                    //     print("2. 정확한 알람 권한 상태: $exactAlarmGranted");
+
+                    //     if (!mounted) return;
+
+                    //     if (!notificationGranted) {
+                    //       print("-> 일반 알림 권한이 필요합니다. 다이얼로그 표시.");
+                    //       _showPermissionDeniedDialog();
+                    //     } else if (!exactAlarmGranted) {
+                    //       print("-> 정확한 알람 권한이 필요합니다. 다이얼로그 표시.");
+                    //       _showExactAlarmPermissionDialog();
+                    //     } else {
+                    //       print("✅ 모든 필수 권한이 허용된 상태입니다.");
+                    //       showDialog(
+                    //         context: context,
+                    //         builder: (context) => const AlertDialog(
+                    //           title: Text('권한 확인'),
+                    //           content: Text('필수 알림 권한이 모두 허용되어 있습니다.'),
+                    //         ),
+                    //       );
+                    //     }
+                    //   },
+                    //   child: const Text('Debug: Check Permissions'),
+                    // ),
+                    // SizedBox(height: SizeConfig.getProportionateHeight(10.0)),
+                    // ========================================================
+                    // InkWell 위젯은 탭 이벤트를 감지하는 위젯입니다.
+                    // 'Add Task' 버튼입니다.
+                    // onTap 속성은 사용자가 버튼을 탭했을 때 실행될 콜백 함수를 정의합니다.
+                    InkWell(
+                      onTap: () async {
+                        final title = _titleController.text.trim();
+                        final description = _descriptionController.text.trim();
+                        String priority = _priorities[_selectedPriorityIndex];
+                        DateTime date = DateTime.now();
+
+                        final myTask = Task(
+                          title: title,
+                          description: description,
+                          priority: priority,
+                          date: date,
+                        );
+                        // ref.listen에서 상태 초기화가 먼저 일어날 수 있으므로
+                        // notification 값을 미리 저장해둡니다.
+                        final shouldSaveNotification = _notificationEnabled;
+                        final notificationTime = _selectedNotificationTime;
+
+                        // 사용자가 add task버튼을 누르면
+                        // FirestoreController를 통해 새로운 작업을 추가합니다.
+                        // userId와 myTask 객체를 전달하여 특정 사용자에게 작업을 연결합니다.
+                        final taskId = await ref
+                            .read(firestoreControllerProvider.notifier)
+                            .addTask(userId: userId, task: myTask);
+
+                        // If notification is enabled and taskId was created successfully
+                        if (shouldSaveNotification &&
+                            notificationTime != null &&
+                            taskId != null) {
+                          final notification = TaskNotification(
+                            taskId: taskId,
+                            notificationTime: notificationTime,
+                          );
+
+                          // Firestore에 알림 정보 저장
+                          await ref
+                              .read(notificationRepositoryProvider)
+                              .addNotification(
+                                userId: userId,
+                                notification: notification,
+                              );
+
+                          // 실제 로컬 알림 스케줄링
+                          await NotificationHelper.scheduleNotification(
+                            id: taskId.hashCode, // taskId를 기반으로 고유 ID 생성
+                            title: title, // Task 제목
+                            scheduledTime: notificationTime,
+                            payload: taskId, // 알림 탭 시 taskId 전달
+                          );
+
+                          // 🧪 추가 테스트: 10초 후 알림 (에뮬레이터 테스트용)
+                          // await NotificationHelper.scheduleNotification(
+                          //   id: 8888,
+                          //   title: '🧪 10초 테스트',
+                          //   scheduledTime: DateTime.now().add(const Duration(seconds: 10)),
+                          // );
+
+                          // 🐛 디버그: 대기 중인 알림 확인
+                          // await NotificationHelper.checkPendingNotifications();
+                        }
+                      },
+                      child: Container(
+                        alignment: Alignment.center,
+                        height: SizeConfig.getProportionateHeight(50),
+                        width: SizeConfig.screenWidth,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          color: Colors.green,
+                        ),
+                        // 버튼 내부의 내용을 조건에 따라 다르게 표시합니다.
+                        // 로딩 중일 때는 CircularProgressIndicator를 표시하고, 아닐 때는 Row를 표시합니다.
+                        child: state.isLoading
+                            ? const CircularProgressIndicator()
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                // 'Add Task' 버튼 내부에 아이콘과 텍스트를 배치합니다.
+                                children: [
+                                  const Icon(
+                                    Icons.add,
+                                    color: Colors.white,
+                                    size: 30,
+                                  ),
+                                  Text(
+                                    'Add Task',
+                                    style: Appstyles.normalTextStyle.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 20,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ),
                   ],
                 ),
               ),
