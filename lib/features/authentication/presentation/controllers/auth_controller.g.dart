@@ -6,7 +6,7 @@ part of 'auth_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$authControllerHash() => r'9213db824ca4a77a5093d75bc1e0ae4dc78e06ff';
+String _$authControllerHash() => r'cfeaf74c539ed8889e75a306e33b86838f784373';
 
 /// [AuthController]는 인증 관련 상태를 관리하고 비즈니스 로직을 처리합니다.
 ///

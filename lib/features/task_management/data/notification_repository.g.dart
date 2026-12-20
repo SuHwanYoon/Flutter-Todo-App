@@ -7,12 +7,12 @@ part of 'notification_repository.dart';
 // **************************************************************************
 
 String _$notificationRepositoryHash() =>
-    r'dd0d28357d2182e3c0da9d2c7d3eee6117b929b6';
+    r'ed25741fdb93e5378978b45bc79a224ecc96f8f6';
 
 /// See also [notificationRepository].
 @ProviderFor(notificationRepository)
 final notificationRepositoryProvider =
-    Provider<NotificationRepository>.internal(
+    Provider<TaskNotificationRepository>.internal(
       notificationRepository,
       name: r'notificationRepositoryProvider',
       debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -24,7 +24,7 @@ final notificationRepositoryProvider =
 
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
-typedef NotificationRepositoryRef = ProviderRef<NotificationRepository>;
+typedef NotificationRepositoryRef = ProviderRef<TaskNotificationRepository>;
 String _$taskNotificationHash() => r'f2ce225fcb982707a3978a565fdd6849bfbef287';
 
 /// Copied from Dart SDK
@@ -186,7 +186,7 @@ class _TaskNotificationProviderElement
   String get taskId => (origin as TaskNotificationProvider).taskId;
 }
 
-String _$loadNotificationsHash() => r'64f87676cdc85a961cc6eb9b900241f447b18d85';
+String _$loadNotificationsHash() => r'c8eab57fc9835ffa388d919d7d58ea24e2f6d073';
 
 /// See also [loadNotifications].
 @ProviderFor(loadNotifications)

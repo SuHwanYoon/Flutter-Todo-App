@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
 import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
 import 'package:flutter_todo_app/features/task_management/data/firestore_repository.dart';
 import 'package:flutter_todo_app/features/task_management/data/notification_repository.dart';
@@ -66,13 +67,8 @@ class AuthController extends AsyncNotifier<void> {
           .signInWithEmailAndPassword(email, password),
     );
 
-    // 로그인 성공 시 알림 재스케줄링
-    if (!state.hasError) {
-      final user = ref.read(currentUserProvider);
-      if (user != null) {
-        await _rescheduleNotifications(user.uid);
-      }
-    }
+    // 로그인 성공 시 게스트 플래그 정리 및 알림 재스케줄링
+    await _onFirebaseSignInSuccess();
   }
 
   /// signInWithGoogle은 Google 계정으로 로그인을 처리하는 비동기 메서드입니다.
@@ -86,13 +82,7 @@ class AuthController extends AsyncNotifier<void> {
       () => ref.read(authRepositoryProvider).signInWithGoogle(),
     );
 
-    // 로그인 성공 시 알림 재스케줄링
-    if (!state.hasError) {
-      final user = ref.read(currentUserProvider);
-      if (user != null) {
-        await _rescheduleNotifications(user.uid);
-      }
-    }
+    await _onFirebaseSignInSuccess();
   }
 
   /// signInWithApple은 Apple 계정으로 로그인을 처리하는 비동기 메서드입니다.
@@ -106,13 +96,46 @@ class AuthController extends AsyncNotifier<void> {
       () => ref.read(authRepositoryProvider).signInWithApple(),
     );
 
-    // 로그인 성공 시 알림 재스케줄링
-    if (!state.hasError) {
-      final user = ref.read(currentUserProvider);
-      if (user != null) {
-        await _rescheduleNotifications(user.uid);
-      }
-    }
+    await _onFirebaseSignInSuccess();
+  }
+
+  Future<void> _onFirebaseSignInSuccess() async {
+    if (state.hasError) return;
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+
+    await ref.read(guestModeProvider.notifier).exitGuestMode();
+    await _rescheduleNotifications(user.uid);
+  }
+
+  /// 게스트 모드로 진입하고 로컬에 저장된 미래 알림을 재스케줄링합니다.
+  Future<void> enterGuestMode() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      await ref.read(guestModeProvider.notifier).enterGuestMode();
+      await _rescheduleNotifications(guestUserId);
+    });
+  }
+
+  /// 게스트 모드를 종료하고 로그인 화면으로 이동합니다.
+  /// 로컬 Drift 할 일/알림 데이터는 기기에 유지하고, 예약된 시스템 알림만 취소합니다.
+  Future<void> exitGuestMode() async {
+    state = const AsyncLoading();
+    await NotificationHelper.cancelAllNotifications();
+    state = await AsyncValue.guard(
+      () => ref.read(guestModeProvider.notifier).exitGuestMode(),
+    );
+  }
+
+  /// 게스트 사용자의 기기 내 로컬 할 일, 알림 데이터 및 예약된 시스템 알림을 모두 삭제합니다.
+  Future<void> clearGuestData() async {
+    state = const AsyncLoading();
+    await NotificationHelper.cancelAllNotifications();
+    state = await AsyncValue.guard(
+      () => ref.read(firestoreRepositoryProvider).deleteUserData(
+            userId: guestUserId,
+          ),
+    );
   }
 
   /// signOut는 사용자 로그아웃을 처리하는 비동기 메서드입니다.

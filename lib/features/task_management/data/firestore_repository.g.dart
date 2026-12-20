@@ -7,11 +7,11 @@ part of 'firestore_repository.dart';
 // **************************************************************************
 
 String _$firestoreRepositoryHash() =>
-    r'95c1c445734f56d18e7408d875baf5988563dc72';
+    r'0c8b2375384ee6ab00082ba7978d03702239c0bc';
 
 /// See also [firestoreRepository].
 @ProviderFor(firestoreRepository)
-final firestoreRepositoryProvider = Provider<FirestoreRepository>.internal(
+final firestoreRepositoryProvider = Provider<TaskRepository>.internal(
   firestoreRepository,
   name: r'firestoreRepositoryProvider',
   debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
@@ -23,7 +23,7 @@ final firestoreRepositoryProvider = Provider<FirestoreRepository>.internal(
 
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
-typedef FirestoreRepositoryRef = ProviderRef<FirestoreRepository>;
+typedef FirestoreRepositoryRef = ProviderRef<TaskRepository>;
 String _$loadTasksHash() => r'af65463b6ac29fc496ede80f7002fba371dc1f67';
 
 /// Copied from Dart SDK

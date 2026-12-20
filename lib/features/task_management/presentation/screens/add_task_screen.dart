@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_todo_app/common_wigets/async_value_ui.dart';
-import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
 import 'package:flutter_todo_app/features/task_management/domain/task.dart';
 import 'package:flutter_todo_app/features/task_management/domain/task_notification.dart';
 import 'package:flutter_todo_app/features/task_management/data/notification_repository.dart';
@@ -138,7 +138,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
     // 실제 앱에서는 이 값을 사용하여 작업을 해당 사용자에게 연결해야 합니다.
     // 예를 들어, Firestore에 작업을 추가할 때 userId를 사용하여
     // 특정 사용자의 작업 컬렉션에 저장할 수 있습니다.
-    final userId = ref.watch(currentUserProvider)?.uid ?? '';
+    final userId = ref.watch(activeUserIdProvider) ?? '';
     // 위젯 내부에서 사용될 FirestoreController의 상태를 구독해서 선언
     final state = ref.watch(firestoreControllerProvider);
 

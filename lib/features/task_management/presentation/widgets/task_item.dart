@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_todo_app/common_wigets/async_value_ui.dart';
-import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
 import 'package:flutter_todo_app/features/task_management/data/firestore_repository.dart';
 import 'package:flutter_todo_app/features/task_management/data/notification_repository.dart';
 import 'package:flutter_todo_app/features/task_management/domain/task.dart';
@@ -54,7 +54,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
   void _deleteTask(String taskId) {
     // 다이얼로그를 띄우기 전에 필요한 값을 ref.read로 미리 읽어옵니다.
     // ref.watch를 사용하면 위젯이 재빌드되어 context가 무효화될 수 있습니다.
-    final userId = ref.read(currentUserProvider)?.uid;
+    final userId = ref.read(activeUserIdProvider);
     // showDialog를 사용하여 삭제 확인 다이얼로그를 표시합니다.
     // showDialog의 구성요소는
     // context, builder, AlertDialog, title, icon, content, actions 등이 있습니다.
@@ -148,7 +148,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
               // 1. async gap 전에 Navigator를 변수에 저장
               // ref.watch 대신 ref.read를 사용하여 context 문제를 방지합니다.
               final navigator = Navigator.of(context);
-              final userId = ref.read(currentUserProvider)?.uid;
+              final userId = ref.read(activeUserIdProvider);
               if (userId == null) {
                 navigator.pop();
                 return;
@@ -188,7 +188,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
 
   // 알림 옵션 다이얼로그 표시
   void _showNotificationOptionsDialog(TaskNotification notification) {
-    final userId = ref.read(currentUserProvider)?.uid;
+    final userId = ref.read(activeUserIdProvider);
 
     showDialog(
       context: context,
@@ -284,7 +284,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
     SizeConfig.init(context);
 
     // Get userId and notification for this task
-    final userId = ref.watch(currentUserProvider)?.uid ?? '';
+    final userId = ref.watch(activeUserIdProvider) ?? '';
     final notificationAsync = ref.watch(
       taskNotificationProvider(userId: userId, taskId: widget.task.id),
     );
@@ -454,7 +454,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                       if (value == null) {
                         return;
                       } else {
-                        final userId = ref.read(currentUserProvider)?.uid;
+                        final userId = ref.read(activeUserIdProvider);
                         await ref
                             .read(firestoreRepositoryProvider)
                             .updateTaskCompletion(

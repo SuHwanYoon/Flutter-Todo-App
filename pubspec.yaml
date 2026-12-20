@@ -52,6 +52,10 @@ dependencies:
   url_launcher: ^6.3.2
   google_sign_in: ^6.2.1
   keyboard_actions: ^4.2.0
+  drift: ^2.28.2
+  drift_flutter: ^0.2.7
+  path_provider: ^2.1.5
+  path: ^1.9.1
 
 dev_dependencies:
   flutter_test:
@@ -69,6 +73,7 @@ dev_dependencies:
   freezed: ^3.1.0
   json_serializable: ^6.9.5
   flutter_launcher_icons: ^0.14.3
+  drift_dev: ^2.28.0
 
 # App Icon 설정
 flutter_launcher_icons:

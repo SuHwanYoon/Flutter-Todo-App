@@ -1,3 +1,4 @@
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 앱 재설치 직후 OS Keychain/캐시에 남아 있을 수 있는 이전 인증 세션을 정리하는 헬퍼입니다.
@@ -20,6 +21,7 @@ class SessionCleanupHelper {
     }
 
     await signOut();
+    await preferences.remove(isGuestModeKey);
     await preferences.setBool(hasRunBeforeKey, true);
     return true;
   }

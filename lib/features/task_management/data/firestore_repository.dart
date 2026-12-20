@@ -1,5 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
+import 'package:flutter_todo_app/features/task_management/data/local/app_database.dart';
+import 'package:flutter_todo_app/features/task_management/data/local/local_task_repository.dart';
+import 'package:flutter_todo_app/features/task_management/data/task_repository.dart';
 import 'package:flutter_todo_app/features/task_management/domain/task.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -9,7 +13,7 @@ part 'firestore_repository.g.dart';
 
 // FirestoreRepository 클래스는 Firestore 데이터베이스와 상호작용하는 역할을 합니다.
 // 이 클래스는 작업 추가, 업데이트, 삭제 및 로드와 같은 기능을 제공합니다.
-class FirestoreRepository {
+class FirestoreRepository implements TaskRepository {
   // 생성자에서 Firestore 인스턴스를 주입받습니다.
   // 이는 의존성 주입(Dependency Injection) 패턴을 사용하여 테스트 용이성과 유연성을 높입니다.
   FirestoreRepository(this._firestore);
@@ -23,6 +27,7 @@ class FirestoreRepository {
   // userId를 사용하여 특정 사용자의 작업 컬렉션에 작업을 저장합니다.
   // 작업이 추가된 후, Firestore에서 자동으로 생성된 문서 ID를
   // 작업 객체의 id 필드에 업데이트하고 해당 ID를 반환합니다.
+  @override
   Future<String> addTask({required Task task, required String userId}) async {
     final docRef = await _firestore
         .collection('users')
@@ -38,6 +43,7 @@ class FirestoreRepository {
   // userId와 taskId를 사용하여 특정 사용자의 특정 작업 문서를 찾아 업데이트합니다.
   // task 객체의 toJson 메서드를 사용하여 작업 데이터를 JSON 형식으로 변환합니다.
   // Firestore의 update 메서드는 지정된 필드만 업데이트하며, 문서가 존재하지 않으면 오류를 발생시킵니다.
+  @override
   Future<void> updateTask({
     required Task task,
     required String taskId,
@@ -54,14 +60,9 @@ class FirestoreRepository {
   // loadTasks 메서드는 특정 사용자의 작업 목록을 실시간으로 스트림 형태로 제공합니다.
   // Stream객체를 사용하면 사용자가 새로고침을 하지 않아도 UI가 실시간으로 데이터 변경 사항을 반영할 수 있습니다.
   // userId를 사용하여 특정 사용자의 작업 컬렉션을 조회합니다.
+  @override
   Stream<List<Task>> loadTasks(String userId) {
-    // 작업을 날짜(date) 기준으로 descending(내림차순) 정렬합니다.
-    // snapshots 메서드는 컬렉션의 실시간 업데이트를 스트림으로 제공합니다.
-    // 각 문서 데이터를 Task 객체로 변환하여 리스트로 만듭니다.
-    // map 메서드를 사용하여 QuerySnapshot을 List<Task>로 변환합니다.
-    // Task.fromJson 메서드는 JSON 데이터를 Task 객체로 변환하는 데 사용됩니다.
-    // 최종적으로 Stream<List<Task>> 형태로 반환됩니다.
-    return FirebaseFirestore.instance
+    return _firestore
         .collection('users')
         .doc(userId)
         .collection('tasks')
@@ -76,15 +77,9 @@ class FirestoreRepository {
   // loadCompletedTasks 메서드는 특정 사용자의 완료된 작업 목록을 실시간으로 스트림 형태로 제공합니다.
   // 원래 where('isCompleted', isEqualTo: true) + orderBy('date') 조합은 Firestore 복합 인덱스가 필요합니다.
   // 아래는 인덱스를 만들지 않고 동작하게 하는 클라이언트 필터 방식입니다(데이터 전송 증가 가능).
+  @override
   Stream<List<Task>> loadCompletedTasks(String userId) {
-    // 아래의 인스턴스의 동작에 대한 설명
-    // 1. 특정 사용자의 작업 컬렉션을 날짜(date) 기준으로 내림차순 정렬하여 가져옵니다.
-    // 2. snapshots() 메서드를 호출하여 해당 컬렉션의 실시간 업데이트를 스트림 형태로 받습니다.
-    // 3. map() 메서드를 사용하여 각 스냅샷을 처리합니다.
-    // 4. 각 스냅샷의 문서들을 Task 객체로 변환합니다.
-    // 5. where() 메서드를 사용하여 isCompleted 필드가 true인 작업만 필터링합니다.
-    // 6. 최종적으로 완료된 작업들만 포함하는 List<Task>를 반환합니다.
-    return FirebaseFirestore.instance
+    return _firestore
         .collection('users')
         .doc(userId)
         .collection('tasks')
@@ -103,15 +98,9 @@ class FirestoreRepository {
   // 동일하게 클라이언트 필터 방식으로 구현하여 복합 인덱스 요구를 회피합니다.
   // 클라이언트 필터 방식이란 서버에서 모든 데이터를 가져온 후
   // 클라이언트(앱)에서 필요한 데이터만 필터링하는 방식입니다.
+  @override
   Stream<List<Task>> loadIncompleteTasks(String userId) {
-    // 아래의 인스턴스의 동작에 대한 설명
-    // 1. 특정 사용자의 작업 컬렉션을 날짜(date) 기준으로 내림차순 정렬하여 가져옵니다.
-    // 2. snapshots() 메서드를 호출하여 해당 컬렉션의 실시간 업데이트를 스트림 형태로 받습니다.
-    // 3. map() 메서드를 사용하여 각 스냅샷을 처리합니다.
-    // 4. 각 스냅샷의 문서들을 Task 객체로 변환합니다.
-    // 5. where() 메서드를 사용하여 isCompleted 필드가 false인 작업만 필터링합니다.
-    // 6. 최종적으로 미완료된 작업들만 포함하는 List<Task>를 반환합니다.
-    return FirebaseFirestore.instance
+    return _firestore
         .collection('users')
         .doc(userId)
         .collection('tasks')
@@ -127,6 +116,7 @@ class FirestoreRepository {
 
   // deleteTask 메서드는 특정 사용자의 특정 작업을 Firestore에서 삭제합니다.
   // userId와 taskId를 사용하여 특정 사용자의 특정 작업 문서를 찾아 삭제
+  @override
   Future<void> deleteTask({
     required String taskId,
     required String userId,
@@ -143,6 +133,7 @@ class FirestoreRepository {
 
   // updateTaskCompletion 메서드는 특정 사용자의 특정 작업의 완료 상태를 업데이트합니다.
   // userId와 taskId를 사용하여 특정 사용자의 특정 작업 문서를 찾아 isCompleted 필드를 업데이트합니다.
+  @override
   Future<void> updateTaskCompletion({
     required String? userId,
     required String taskId,
@@ -164,6 +155,7 @@ class FirestoreRepository {
 
   // deleteUserData 메서드는 특정 사용자의 모든 데이터를 Firestore에서 삭제합니다.
   // tasks와 notifications 서브컬렉션의 모든 문서를 삭제한 후 users 문서를 삭제합니다.
+  @override
   Future<void> deleteUserData({required String userId}) async {
     final userDocRef = _firestore.collection('users').doc(userId);
 
@@ -188,6 +180,7 @@ class FirestoreRepository {
   }
 
   // 여러 작업의 완료 상태를 일괄 업데이트합니다.
+  @override
   Future<void> batchUpdateTasksCompletion({
     required String userId,
     required List<String> taskIds,
@@ -204,6 +197,7 @@ class FirestoreRepository {
   }
 
   // 여러 작업을 일괄 삭제합니다.
+  @override
   Future<void> batchDeleteTasks(
       {required String userId, required List<String> taskIds}) async {
     final batch = _firestore.batch();
@@ -219,7 +213,10 @@ class FirestoreRepository {
 
 // Riverpod의 @Riverpod 어노테이션을 사용하여 FirestoreRepository를 제공하는 프로바이더를 정의합니다.
 @Riverpod(keepAlive: true)
-FirestoreRepository firestoreRepository(Ref ref) {
+TaskRepository firestoreRepository(Ref ref) {
+  if (ref.watch(isGuestSessionProvider)) {
+    return LocalTaskRepository(ref.watch(appDatabaseProvider));
+  }
   return FirestoreRepository(FirebaseFirestore.instance);
 }
 

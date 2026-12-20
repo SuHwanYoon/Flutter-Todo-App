@@ -1,5 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/screens/register_screen.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/screens/sign_in_screen.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/screens/main_screen.dart';
@@ -36,6 +38,22 @@ GoRouter goRouter(Ref ref) {
   // ref.watch를 사용하여 위에서 선언한 firebaseAuthProvider 인스턴스의 상태를 감시합니다.
   // FirebaseAuth 인스턴스를 가져옵니다.
   final firebaseAuth = ref.watch(firebaseAuthProvider);
+  final authStreamRefresh = GoRouterRefreshStream(firebaseAuth.authStateChanges());
+  final guestRefresh = ValueNotifier<bool>(ref.read(guestModeProvider));
+
+  ref.listen<bool>(guestModeProvider, (_, next) {
+    guestRefresh.value = next;
+  });
+
+  final mergedRefreshListenable = Listenable.merge([
+    authStreamRefresh,
+    guestRefresh,
+  ]);
+
+  ref.onDispose(() {
+    authStreamRefresh.dispose();
+    guestRefresh.dispose();
+  });
 
   // GoRouter의 설정을 정의하고 인스턴스를 생성하여 반환합니다.
   return GoRouter(
@@ -50,8 +68,9 @@ GoRouter goRouter(Ref ref) {
     // context는 GoRouterState 객체로, 현재 라우팅 상태에 대한 정보를 담고 있습니다.
     // state는 현재 라우팅 상태를 나타내며, 사용자가 이동하려는 경로 등의 정보를 포함합니다.
     redirect: (context, state) {
-      // 현재 사용자가 로그인했는지 여부를 확인합니다. (currentUser가 null이 아니면 true)
-      final isLoggedIn = firebaseAuth.currentUser != null;
+      // Firebase 로그인 또는 게스트 로그인 여부를 확인합니다.
+      final isLoggedIn =
+          firebaseAuth.currentUser != null || ref.read(guestModeProvider);
 
       // 사용자가 가려고 하는 경로(URI)를 문자열로 가져옵니다.
       final goingTo = state.uri.toString();
@@ -80,7 +99,7 @@ GoRouter goRouter(Ref ref) {
     // 라우팅상태를 다시 평가할때라는것은 즉 redirect 로직을 다시 실행할때를 의미
     // 여기서는 Firebase의 인증 상태(로그인, 로그아웃)가 변경될 때마다
     // 위의 redirect 로직을 다시 실행하도록 설정합니다.
-    refreshListenable: GoRouterRefreshStream(firebaseAuth.authStateChanges()),
+    refreshListenable: mergedRefreshListenable,
 
     // 앱에서 사용될 모든 경로와 해당 경로에 연결될 화면을 정의합니다.
     routes: [

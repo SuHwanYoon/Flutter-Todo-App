@@ -349,7 +349,36 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(height: SizeConfig.getProportionateHeight(40)),
+                  SizedBox(height: SizeConfig.getProportionateHeight(24)),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: OutlinedButton.icon(
+                      onPressed: state.isLoading
+                          ? null
+                          : () {
+                              ref
+                                  .read(authControllerProvider.notifier)
+                                  .enterGuestMode();
+                            },
+                      icon: const Icon(Icons.person_outline),
+                      label: const Text(
+                        'Continue as Guest',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.black87,
+                        side: BorderSide(color: Colors.grey.shade400),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: SizeConfig.getProportionateHeight(24)),
                   // 계정이 없는 사용자를 위한 회원가입 화면 이동 UI입니다.
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,

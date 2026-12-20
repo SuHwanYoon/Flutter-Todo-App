@@ -1,11 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
+import 'package:flutter_todo_app/features/task_management/data/local/app_database.dart';
+import 'package:flutter_todo_app/features/task_management/data/local/local_notification_repository.dart';
+import 'package:flutter_todo_app/features/task_management/data/task_notification_repository.dart';
 import 'package:flutter_todo_app/features/task_management/domain/task_notification.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'notification_repository.g.dart';
 
-class NotificationRepository {
+class NotificationRepository implements TaskNotificationRepository {
   const NotificationRepository(this._firestore);
   final FirebaseFirestore _firestore;
 
@@ -23,6 +27,7 @@ class NotificationRepository {
   }
 
   // Add a notification
+  @override
   Future<void> addNotification({
     required String userId,
     required TaskNotification notification,
@@ -33,6 +38,7 @@ class NotificationRepository {
   }
 
   // Get notification for a specific task
+  @override
   Future<TaskNotification?> getNotificationForTask({
     required String userId,
     required String taskId,
@@ -50,6 +56,7 @@ class NotificationRepository {
   }
 
   // Stream of notifications for a specific task
+  @override
   Stream<List<TaskNotification>> watchNotificationsForTask({
     required String userId,
     required String taskId,
@@ -60,7 +67,18 @@ class NotificationRepository {
         .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
   }
 
+  // Stream of all notifications for a user
+  @override
+  Stream<List<TaskNotification>> watchAllNotifications({
+    required String userId,
+  }) {
+    return _notificationsRef(userId)
+        .snapshots()
+        .map((snapshot) => snapshot.docs.map((doc) => doc.data()).toList());
+  }
+
   // Update notification
+  @override
   Future<void> updateNotification({
     required String userId,
     required String notificationId,
@@ -72,6 +90,7 @@ class NotificationRepository {
   }
 
   // Delete notification
+  @override
   Future<void> deleteNotification({
     required String userId,
     required String notificationId,
@@ -80,6 +99,7 @@ class NotificationRepository {
   }
 
   // Delete all notifications for a task
+  @override
   Future<void> deleteNotificationsForTask({
     required String userId,
     required String taskId,
@@ -94,6 +114,7 @@ class NotificationRepository {
   }
 
   // Mark notification as triggered
+  @override
   Future<void> markAsTriggered({
     required String userId,
     required String notificationId,
@@ -104,6 +125,7 @@ class NotificationRepository {
   }
 
   // Get all notifications for a user (for rescheduling on login)
+  @override
   Future<List<TaskNotification>> getAllNotifications({
     required String userId,
   }) async {
@@ -112,6 +134,7 @@ class NotificationRepository {
   }
 
   // Batch delete notifications for multiple tasks
+  @override
   Future<void> batchDeleteNotificationsForTasks({
     required String userId,
     required List<String> taskIds,
@@ -138,6 +161,7 @@ class NotificationRepository {
   }
 
   /// Delete all notifications for a user (in Firestore batch chunks).
+  @override
   Future<void> deleteAllNotifications({required String userId}) async {
     final querySnapshot = await _notificationsRef(userId).get();
     if (querySnapshot.docs.isEmpty) return;
@@ -157,7 +181,10 @@ class NotificationRepository {
 }
 
 @Riverpod(keepAlive: true)
-NotificationRepository notificationRepository(Ref ref) {
+TaskNotificationRepository notificationRepository(Ref ref) {
+  if (ref.watch(isGuestSessionProvider)) {
+    return LocalNotificationRepository(ref.watch(appDatabaseProvider));
+  }
   return NotificationRepository(FirebaseFirestore.instance);
 }
 
@@ -177,13 +204,6 @@ Stream<TaskNotification?> taskNotification(
 // StreamProvider to load all notifications for a user
 @riverpod
 Stream<List<TaskNotification>> loadNotifications(Ref ref, String userId) {
-  final firestore = FirebaseFirestore.instance;
-  return firestore
-      .collection('users')
-      .doc(userId)
-      .collection('notifications')
-      .snapshots()
-      .map((snapshot) => snapshot.docs
-          .map((doc) => TaskNotification.fromJson(doc.data()))
-          .toList());
+  final repository = ref.watch(notificationRepositoryProvider);
+  return repository.watchAllNotifications(userId: userId);
 }
