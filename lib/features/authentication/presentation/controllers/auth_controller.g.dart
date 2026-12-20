@@ -6,16 +6,9 @@ part of 'auth_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$authControllerHash() => r'9213db824ca4a77a5093d75bc1e0ae4dc78e06ff';
+String _$authControllerHash() => r'cad984a65533b4528b95b4cf12eb4d1b76d591b4';
 
 /// [AuthController]는 인증 관련 상태를 관리하고 비즈니스 로직을 처리합니다.
-///
-/// `AsyncNotifier`를 상속받아 비동기 상태를 관리하며,
-/// `build` 메서드에서 초기 상태를 설정합니다.
-///
-/// 이 컨트롤러는 사용자 로그인, 회원가입, 로그아웃 등의 인증 작업을 수행합니다.
-/// AsyncNotifier는 riverpod의 비동기 상태 관리용 베이스 클래스
-/// state속성가지고, 상태를 AsyncLoading, AsyncError, AsyncData 형태로 다룸
 ///
 /// Copied from [AuthController].
 @ProviderFor(AuthController)

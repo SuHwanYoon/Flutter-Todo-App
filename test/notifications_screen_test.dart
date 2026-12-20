@@ -1,25 +1,21 @@
 import 'package:awesome_notifications/awesome_notifications_method_channel.dart';
 import 'package:awesome_notifications/awesome_notifications_platform_interface.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/firestore_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/notification_repository.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task_notification.dart';
+import 'package:flutter_todo_app/core/notifications/notification_helper.dart';
+import 'package:flutter_todo_app/features/authentication/application/auth_providers.dart';
+import 'package:flutter_todo_app/features/authentication/domain/entities/auth_user.dart';
+import 'package:flutter_todo_app/features/task_management/application/task_providers.dart';
+import 'package:flutter_todo_app/features/task_management/domain/entities/task.dart';
+import 'package:flutter_todo_app/features/task_management/domain/entities/task_notification.dart';
+import 'package:flutter_todo_app/features/task_management/domain/repositories/task_notification_repository.dart';
+import 'package:flutter_todo_app/features/task_management/domain/repositories/task_repository.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/screens/notifications_screen.dart';
-import 'package:flutter_todo_app/utils/notification_helper.dart';
-
-class _FakeUser extends Fake implements User {
-  @override
-  String get uid => 'test-user';
-}
 
 class _FakeNotificationRepository extends Fake
-    implements NotificationRepository {
+    implements TaskNotificationRepository {
   final List<(String userId, String notificationId)> deletedNotifications = [];
   final List<String> deletedAllForUsers = [];
 
@@ -37,7 +33,7 @@ class _FakeNotificationRepository extends Fake
   }
 }
 
-class _FakeFirestoreRepository extends Fake implements FirestoreRepository {
+class _FakeFirestoreRepository extends Fake implements TaskRepository {
   final List<(String? userId, String taskId, bool isCompleted)>
       completionUpdates = [];
 
@@ -98,15 +94,17 @@ void main() {
   }) {
     return ProviderScope(
       overrides: [
-        currentUserProvider.overrideWithValue(_FakeUser()),
+        currentUserProvider.overrideWithValue(
+          const AuthUser(uid: 'test-user'),
+        ),
         loadNotificationsProvider('test-user').overrideWith(
           (ref) => Stream.value(notifications),
         ),
         loadTasksProvider('test-user').overrideWith(
           (ref) => Stream.value(tasks),
         ),
-        notificationRepositoryProvider.overrideWithValue(fakeNotificationRepo),
-        firestoreRepositoryProvider.overrideWithValue(fakeFirestoreRepo),
+        taskNotificationRepositoryProvider.overrideWithValue(fakeNotificationRepo),
+        taskRepositoryProvider.overrideWithValue(fakeFirestoreRepo),
       ],
       child: const MaterialApp(home: NotificationsScreen()),
     );

@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_todo_app/common_wigets/async_value_ui.dart';
-import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/firestore_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/notification_repository.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task_notification.dart';
-import 'package:flutter_todo_app/features/task_management/presentation/controller/firestore_controller.dart';
+import 'package:flutter_todo_app/core/theme/app_styles.dart';
+import 'package:flutter_todo_app/core/theme/priority_colors.dart';
+import 'package:flutter_todo_app/core/utils/size_config.dart';
+import 'package:flutter_todo_app/core/widgets/async_value_ui.dart';
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
+import 'package:flutter_todo_app/features/task_management/application/task_providers.dart';
+import 'package:flutter_todo_app/features/task_management/domain/entities/task.dart';
+import 'package:flutter_todo_app/features/task_management/domain/entities/task_notification.dart';
+import 'package:flutter_todo_app/features/task_management/presentation/controllers/task_controller.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/screens/main_screen.dart';
-import 'package:flutter_todo_app/utils/app_styles.dart';
-import 'package:flutter_todo_app/utils/priority_colors.dart';
-import 'package:flutter_todo_app/utils/size_config.dart';
-import 'package:flutter_todo_app/utils/notification_helper.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
 import 'package:intl/intl.dart';
@@ -54,7 +52,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
   void _deleteTask(String taskId) {
     // 다이얼로그를 띄우기 전에 필요한 값을 ref.read로 미리 읽어옵니다.
     // ref.watch를 사용하면 위젯이 재빌드되어 context가 무효화될 수 있습니다.
-    final userId = ref.read(currentUserProvider)?.uid;
+    final userId = ref.read(activeUserIdProvider);
     // showDialog를 사용하여 삭제 확인 다이얼로그를 표시합니다.
     // showDialog의 구성요소는
     // context, builder, AlertDialog, title, icon, content, actions 등이 있습니다.
@@ -84,15 +82,9 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                 navigator.pop();
                 return;
               }
-              // 2. 연관된 알림 먼저 삭제
+              // Task 및 연관 알림 삭제
               await ref
-                  .read(notificationRepositoryProvider)
-                  .deleteNotificationsForTask(userId: userId, taskId: taskId);
-              await NotificationHelper.cancelNotification(taskId.hashCode);
-
-              // 3. Task 삭제
-              await ref
-                  .read(firestoreControllerProvider.notifier)
+                  .read(taskControllerProvider.notifier)
                   .deleteTask(userId: userId, taskId: taskId);
               // MainScreen에서 SnackBar를 표시하도록 요청합니다.
               mainScreenKey.currentState?.showSnackBar(
@@ -148,7 +140,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
               // 1. async gap 전에 Navigator를 변수에 저장
               // ref.watch 대신 ref.read를 사용하여 context 문제를 방지합니다.
               final navigator = Navigator.of(context);
-              final userId = ref.read(currentUserProvider)?.uid;
+              final userId = ref.read(activeUserIdProvider);
               if (userId == null) {
                 navigator.pop();
                 return;
@@ -165,7 +157,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
 
               // 2. 비동기 작업 수행 (여기서는 수정)
               await ref
-                  .read(firestoreControllerProvider.notifier)
+                  .read(taskControllerProvider.notifier)
                   .updateTask(
                     userId: userId,
                     taskId: widget.task.id,
@@ -188,7 +180,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
 
   // 알림 옵션 다이얼로그 표시
   void _showNotificationOptionsDialog(TaskNotification notification) {
-    final userId = ref.read(currentUserProvider)?.uid;
+    final userId = ref.read(activeUserIdProvider);
 
     showDialog(
       context: context,
@@ -218,28 +210,14 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                   onConfirm: (newTime) async {
                     if (userId == null) return;
 
-                    // 1. Firestore 업데이트
-                    final updatedNotification = notification.copyWith(
-                      notificationTime: newTime,
-                    );
                     await ref
-                        .read(notificationRepositoryProvider)
-                        .updateNotification(
+                        .read(taskControllerProvider.notifier)
+                        .updateTaskReminder(
                           userId: userId,
-                          notificationId: notification.id,
-                          notification: updatedNotification,
+                          notification: notification,
+                          taskTitle: widget.task.title,
+                          newTime: newTime,
                         );
-
-                    // 2. 기존 알림 취소 후 새로 스케줄링
-                    await NotificationHelper.cancelNotification(
-                      notification.taskId.hashCode,
-                    );
-                    await NotificationHelper.scheduleNotification(
-                      id: notification.taskId.hashCode,
-                      title: widget.task.title,
-                      scheduledTime: newTime,
-                      payload: notification.taskId,
-                    );
                   },
                 );
               },
@@ -253,18 +231,12 @@ class _TaskItemState extends ConsumerState<TaskItem> {
 
                 if (userId == null) return;
 
-                // 1. Firestore에서 알림 삭제
                 await ref
-                    .read(notificationRepositoryProvider)
+                    .read(taskControllerProvider.notifier)
                     .deleteNotification(
                       userId: userId,
-                      notificationId: notification.id,
+                      notification: notification,
                     );
-
-                // 2. 예약된 로컬 알림 취소
-                await NotificationHelper.cancelNotification(
-                  notification.taskId.hashCode,
-                );
               },
             ),
           ],
@@ -284,7 +256,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
     SizeConfig.init(context);
 
     // Get userId and notification for this task
-    final userId = ref.watch(currentUserProvider)?.uid ?? '';
+    final userId = ref.watch(activeUserIdProvider) ?? '';
     final notificationAsync = ref.watch(
       taskNotificationProvider(userId: userId, taskId: widget.task.id),
     );
@@ -454,21 +426,14 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                       if (value == null) {
                         return;
                       } else {
-                        final userId = ref.read(currentUserProvider)?.uid;
+                        final userId = ref.read(activeUserIdProvider);
                         await ref
-                            .read(firestoreRepositoryProvider)
-                            .updateTaskCompletion(
+                            .read(taskControllerProvider.notifier)
+                            .toggleTaskCompletion(
                               userId: userId,
                               taskId: widget.task.id,
                               isCompleted: value,
                             );
-
-                        // 작업 완료 시 해당 알림 취소 및 배지 동기화
-                        if (value) {
-                          await NotificationHelper.cancelNotification(
-                            widget.task.id.hashCode,
-                          );
-                        }
                       }
                     },
                   ),

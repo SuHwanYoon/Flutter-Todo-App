@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_todo_app/common_wigets/async_value_ui.dart';
-import 'package:flutter_todo_app/common_wigets/async_value_widget.dart';
-import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/firestore_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/notification_repository.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task.dart';
-import 'package:flutter_todo_app/features/task_management/presentation/controller/task_sort_controller.dart';
-import 'package:flutter_todo_app/features/task_management/presentation/controller/firestore_controller.dart';
+import 'package:flutter_todo_app/core/widgets/async_value_ui.dart';
+import 'package:flutter_todo_app/core/widgets/async_value_widget.dart';
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
+import 'package:flutter_todo_app/features/task_management/application/task_providers.dart';
+import 'package:flutter_todo_app/features/task_management/domain/entities/task.dart';
+import 'package:flutter_todo_app/features/task_management/presentation/controllers/task_controller.dart';
+import 'package:flutter_todo_app/features/task_management/presentation/controllers/task_sort_controller.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/screens/notifications_screen.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/widgets/task_item.dart';
-import 'package:flutter_todo_app/utils/notification_helper.dart';
 
 class AllTasksScreen extends ConsumerWidget {
   const AllTasksScreen({super.key});
@@ -32,7 +30,7 @@ class AllTasksScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // firebase의 User에서 현재 사용자의 ID를 가져옵니다.
-    final userId = ref.watch(currentUserProvider)?.uid;
+    final userId = ref.watch(activeUserIdProvider);
     // 현재 정렬 옵션을 가져옵니다.
     final sortOption = ref.watch(taskSortControllerProvider);
 
@@ -365,7 +363,7 @@ class AllTasksScreen extends ConsumerWidget {
 
     if (confirmed == true) {
       final taskIds = tasksToComplete.map((task) => task.id).toList();
-      await ref.read(firestoreControllerProvider.notifier).batchUpdateTasksCompletion(
+      await ref.read(taskControllerProvider.notifier).batchUpdateTasksCompletion(
             userId: userId,
             taskIds: taskIds,
             isCompleted: true,
@@ -416,7 +414,7 @@ class AllTasksScreen extends ConsumerWidget {
 
     if (confirmed == true) {
       final taskIds = tasksToIncomplete.map((task) => task.id).toList();
-      await ref.read(firestoreControllerProvider.notifier).batchUpdateTasksCompletion(
+      await ref.read(taskControllerProvider.notifier).batchUpdateTasksCompletion(
             userId: userId,
             taskIds: taskIds,
             isCompleted: false,
@@ -469,15 +467,7 @@ class AllTasksScreen extends ConsumerWidget {
     if (confirmed == true) {
       final taskIds = tasks.map((task) => task.id).toList();
 
-      // 알림도 함께 삭제
-      await ref.read(notificationRepositoryProvider).batchDeleteNotificationsForTasks(
-            userId: userId,
-            taskIds: taskIds,
-          );
-      await NotificationHelper.cancelAllNotifications();
-
-      // Task 삭제
-      await ref.read(firestoreControllerProvider.notifier).batchDeleteTasks(
+      await ref.read(taskControllerProvider.notifier).batchDeleteTasks(
             userId: userId,
             taskIds: taskIds,
           );

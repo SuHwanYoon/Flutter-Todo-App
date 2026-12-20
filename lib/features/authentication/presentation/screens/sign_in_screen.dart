@@ -1,12 +1,12 @@
 // Flutter의 Material Design 위젯과 Riverpod 상태 관리를 위해 필요한 패키지들을 가져옵니다.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_todo_app/common_wigets/async_value_ui.dart';
+import 'package:flutter_todo_app/core/router/routes.dart';
+import 'package:flutter_todo_app/core/theme/app_styles.dart';
+import 'package:flutter_todo_app/core/utils/size_config.dart';
+import 'package:flutter_todo_app/core/widgets/async_value_ui.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/controllers/auth_controller.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/widgets/common_text_field.dart';
-import 'package:flutter_todo_app/routes/routes.dart';
-import 'package:flutter_todo_app/utils/app_styles.dart';
-import 'package:flutter_todo_app/utils/size_config.dart';
 import 'package:go_router/go_router.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -349,7 +349,36 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(height: SizeConfig.getProportionateHeight(40)),
+                  SizedBox(height: SizeConfig.getProportionateHeight(24)),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: OutlinedButton.icon(
+                      onPressed: state.isLoading
+                          ? null
+                          : () {
+                              ref
+                                  .read(authControllerProvider.notifier)
+                                  .enterGuestMode();
+                            },
+                      icon: const Icon(Icons.person_outline),
+                      label: const Text(
+                        'Continue as Guest',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.black87,
+                        side: BorderSide(color: Colors.grey.shade400),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: SizeConfig.getProportionateHeight(24)),
                   // 계정이 없는 사용자를 위한 회원가입 화면 이동 UI입니다.
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,

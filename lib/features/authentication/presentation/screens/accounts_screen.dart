@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
+import 'package:flutter_todo_app/core/theme/app_styles.dart';
+import 'package:flutter_todo_app/core/utils/size_config.dart';
+import 'package:flutter_todo_app/features/authentication/application/auth_providers.dart';
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/controllers/auth_controller.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/screens/settings_screen.dart';
-import 'package:flutter_todo_app/utils/app_styles.dart';
-import 'package:flutter_todo_app/utils/size_config.dart';
 
 class AccountsScreen extends ConsumerWidget {
   const AccountsScreen({super.key});
@@ -12,6 +13,7 @@ class AccountsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentUser = ref.watch(currentUserProvider);
+    final isGuest = ref.watch(isGuestSessionProvider);
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -52,9 +54,19 @@ class AccountsScreen extends ConsumerWidget {
                 color: colorScheme.primary,
               ),
               Text(
-                currentUser?.email ?? 'N/A',
+                isGuest ? 'Guest Mode' : (currentUser?.email ?? 'N/A'),
                 style: TextStyle(color: colorScheme.onSurfaceVariant),
               ),
+              if (isGuest) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Data is stored locally on this device only.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
               // Text(currentUser?.uid ?? 'N/A'),
               SizedBox(height: SizeConfig.getProportionateHeight(20)),
               InkWell(
@@ -63,16 +75,23 @@ class AccountsScreen extends ConsumerWidget {
                     context: context,
                     builder: (dialogContext) => AlertDialog(
                       title: Text(
-                        'Are you sure you want to sign out?',
+                        isGuest
+                            ? 'Return to the sign-in screen?'
+                            : 'Are you sure you want to sign out?',
                         style: Appstyles.normalTextStyle.copyWith(
                           color: Theme.of(
                             dialogContext,
                           ).colorScheme.onSurface,
                         ),
                       ),
-                      icon: const Icon(
-                        Icons.logout,
-                        color: Colors.red,
+                      content: isGuest
+                          ? const Text(
+                              'Your local guest tasks will remain saved on this device.',
+                            )
+                          : null,
+                      icon: Icon(
+                        isGuest ? Icons.login : Icons.logout,
+                        color: isGuest ? colorScheme.primary : Colors.red,
                         size: 60,
                       ),
                       actions: [
@@ -91,18 +110,20 @@ class AccountsScreen extends ConsumerWidget {
                           onPressed: () async {
                             // 현재 컨텍스트를 저장
                             final navigator = Navigator.of(dialogContext);
-                            // repositoryProvider직접 호출대신
-                            // controllerProvider.notifier를 사용
-                            await ref
-                                .read(authControllerProvider.notifier)
-                                .signOut();
+                            final controller =
+                                ref.read(authControllerProvider.notifier);
+                            if (isGuest) {
+                              await controller.exitGuestMode();
+                            } else {
+                              await controller.signOut();
+                            }
                             // 다이얼로그 닫기
                             navigator.pop();
                           },
                           child: Text(
-                            'Sign Out',
+                            isGuest ? 'Sign In' : 'Sign Out',
                             style: Appstyles.normalTextStyle.copyWith(
-                              color: Colors.red,
+                              color: isGuest ? colorScheme.primary : Colors.red,
                             ),
                           ),
                         ),
@@ -115,11 +136,11 @@ class AccountsScreen extends ConsumerWidget {
                   height: SizeConfig.getProportionateHeight(50),
                   width: SizeConfig.screenWidth * .80,
                   decoration: BoxDecoration(
-                    color: Colors.deepOrange,
+                    color: isGuest ? colorScheme.primary : Colors.deepOrange,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    'Sign Out',
+                    isGuest ? 'Sign In / Register' : 'Sign Out',
                     style: Appstyles.titleTextStyle.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,

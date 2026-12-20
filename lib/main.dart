@@ -1,11 +1,17 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/notifications/notification_helper.dart';
+import 'package:flutter_todo_app/core/router/routes.dart';
+import 'package:flutter_todo_app/core/theme/theme_provider.dart';
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
+import 'package:flutter_todo_app/features/authentication/data/repositories/firebase_auth_repository.dart';
+import 'package:flutter_todo_app/features/authentication/data/services/session_cleanup_helper.dart';
+import 'package:flutter_todo_app/features/authentication/domain/entities/auth_constants.dart';
 import 'package:flutter_todo_app/firebase_options.dart';
-import 'package:flutter_todo_app/routes/routes.dart';
-import 'package:flutter_todo_app/utils/theme_provider.dart';
-import 'package:flutter_todo_app/utils/notification_helper.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // 앱이 처음 시작될 때 실행되는 메인 함수입니다.
 // 'async'는 이 함수 안에서 비동기(await) 작업을 할 것이라는 의미입니다.
@@ -20,6 +26,19 @@ void main() async {
   // DefaultFirebaseOptions.currentPlatform는 현재 플랫폼(iOS, Android 등)에 맞는
   // Firebase 설정을 자동으로 가져옵니다.
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // 앱 삭제 후 재설치 시 OS Keychain 등에 남은 이전 로그인 세션을 정리합니다.
+  final prefs = await SharedPreferences.getInstance();
+  try {
+    await SessionCleanupHelper.clearStaleSessionOnFreshInstall(
+      signOut: FirebaseAuthRepository(FirebaseAuth.instance).signOut,
+      prefs: prefs,
+    );
+  } catch (e) {
+    debugPrint('⚠️ [Auth] 첫 실행 세션 정리 중 예외 발생 (앱 정상 실행): $e');
+  }
+
+  final initialGuestMode = prefs.getBool(isGuestModeKey) ?? false;
 
   // Awesome Notifications 초기화
   try {
@@ -41,7 +60,14 @@ void main() async {
   // 앱의 최상위 위젯을 실행합니다.
   // ProviderScope는 Riverpod를 사용하기 위해 앱 전체를 감싸주는 위젯입니다.
   // 이 위젯 하위에서는 Riverpod의 Provider들을 사용할 수 있습니다.
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(
+    ProviderScope(
+      overrides: [
+        initialGuestModeProvider.overrideWithValue(initialGuestMode),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 // MyApp 클래스는 앱의 루트(root) 위젯입니다.

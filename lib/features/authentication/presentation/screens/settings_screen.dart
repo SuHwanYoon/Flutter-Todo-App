@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/theme/theme_provider.dart';
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
+import 'package:flutter_todo_app/features/authentication/presentation/controllers/auth_controller.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/screens/delete_account_screen.dart';
-import 'package:flutter_todo_app/utils/theme_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -11,6 +13,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(appThemeModeProvider);
     final isDarkMode = themeMode == ThemeMode.dark;
+    final isGuest = ref.watch(isGuestSessionProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -37,19 +40,28 @@ class SettingsScreen extends ConsumerWidget {
 
           // Account Section
           _buildSectionHeader(context, 'Account'),
-          ListTile(
-            leading: const Icon(Icons.delete_forever, color: Colors.red),
-            title: const Text('Delete Account'),
-            subtitle: const Text('Permanently delete your account'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => const DeleteAccountScreen(),
-                ),
-              );
-            },
-          ),
+          if (isGuest)
+            ListTile(
+              leading: const Icon(Icons.delete_forever, color: Colors.red),
+              title: const Text('Delete Guest Data'),
+              subtitle: const Text('Clear all local tasks and notifications'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _confirmClearGuestData(context, ref),
+            )
+          else
+            ListTile(
+              leading: const Icon(Icons.delete_forever, color: Colors.red),
+              title: const Text('Delete Account'),
+              subtitle: const Text('Permanently delete your account'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const DeleteAccountScreen(),
+                  ),
+                );
+              },
+            ),
 
           const SizedBox(height: 16),
 
@@ -95,6 +107,45 @@ class SettingsScreen extends ConsumerWidget {
           fontWeight: FontWeight.bold,
           color: Theme.of(context).colorScheme.primary,
         ),
+      ),
+    );
+  }
+
+  // 게스트 로컬 데이터 초기화 확인 다이얼로그
+  Future<void> _confirmClearGuestData(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Guest Data?'),
+        content: const Text(
+          'All locally saved tasks and reminders on this device will be permanently deleted.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    await ref.read(authControllerProvider.notifier).clearGuestData();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('All local guest data has been deleted.'),
       ),
     );
   }

@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_todo_app/common_wigets/async_value_ui.dart';
-import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task_notification.dart';
-import 'package:flutter_todo_app/features/task_management/data/notification_repository.dart';
-import 'package:flutter_todo_app/features/task_management/presentation/controller/firestore_controller.dart';
+import 'package:flutter_todo_app/core/theme/app_styles.dart';
+import 'package:flutter_todo_app/core/theme/priority_colors.dart';
+import 'package:flutter_todo_app/core/utils/size_config.dart';
+import 'package:flutter_todo_app/core/widgets/async_value_ui.dart';
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
+import 'package:flutter_todo_app/features/task_management/domain/entities/task.dart';
+import 'package:flutter_todo_app/features/task_management/presentation/controllers/task_controller.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/screens/main_screen.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/widgets/title_description.dart';
-import 'package:flutter_todo_app/utils/app_styles.dart';
-import 'package:flutter_todo_app/utils/size_config.dart';
-import 'package:flutter_todo_app/utils/priority_colors.dart';
-import 'package:flutter_todo_app/utils/notification_helper.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart'
     as picker;
 import 'package:app_settings/app_settings.dart';
@@ -114,7 +111,9 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
           TextButton(
             onPressed: () async {
               Navigator.of(context).pop();
-              await NotificationHelper.openExactAlarmSettings();
+              await ref
+                  .read(taskControllerProvider.notifier)
+                  .openExactAlarmSettings();
             },
             child: const Text('Go to Settings'),
           ),
@@ -138,13 +137,13 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
     // 실제 앱에서는 이 값을 사용하여 작업을 해당 사용자에게 연결해야 합니다.
     // 예를 들어, Firestore에 작업을 추가할 때 userId를 사용하여
     // 특정 사용자의 작업 컬렉션에 저장할 수 있습니다.
-    final userId = ref.watch(currentUserProvider)?.uid ?? '';
+    final userId = ref.watch(activeUserIdProvider) ?? '';
     // 위젯 내부에서 사용될 FirestoreController의 상태를 구독해서 선언
-    final state = ref.watch(firestoreControllerProvider);
+    final state = ref.watch(taskControllerProvider);
 
     // 비동기 상태에 따라 UI를 업데이트합니다.
     // 오류가 발생하면 알림 대화상자를 표시합니다.
-    ref.listen<AsyncValue>(firestoreControllerProvider, (previous, state) {
+    ref.listen<AsyncValue>(taskControllerProvider, (previous, state) {
       state.showAlertDialogOnError(context);
       // 작업 추가가 성공적으로 완료되었는지 확인합니다.
       // 이전 상태가 로딩 중이었고, 현재 상태에 에러가 없다면 성공으로 간주합니다.
@@ -292,8 +291,9 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                           onChanged: (value) async {
                             if (value) {
                               // 1. 일반 알림 권한 요청
-                              final bool notificationGranted =
-                                  await NotificationHelper.requestNotificationPermission();
+                              final bool notificationGranted = await ref
+                                  .read(taskControllerProvider.notifier)
+                                  .requestNotificationPermission();
                               if (!mounted) return;
 
                               if (!notificationGranted) {
@@ -302,8 +302,9 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                               }
 
                               // 2. 정확한 알람 권한 확인 (Android 전용)
-                              final bool exactAlarmGranted =
-                                  await NotificationHelper.canScheduleExactAlarms();
+                              final bool exactAlarmGranted = await ref
+                                  .read(taskControllerProvider.notifier)
+                                  .canScheduleExactAlarms();
                               if (!mounted) return;
 
                               if (!exactAlarmGranted) {
@@ -419,48 +420,13 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                         final shouldSaveNotification = _notificationEnabled;
                         final notificationTime = _selectedNotificationTime;
 
-                        // 사용자가 add task버튼을 누르면
-                        // FirestoreController를 통해 새로운 작업을 추가합니다.
-                        // userId와 myTask 객체를 전달하여 특정 사용자에게 작업을 연결합니다.
-                        final taskId = await ref
-                            .read(firestoreControllerProvider.notifier)
-                            .addTask(userId: userId, task: myTask);
-
-                        // If notification is enabled and taskId was created successfully
-                        if (shouldSaveNotification &&
-                            notificationTime != null &&
-                            taskId != null) {
-                          final notification = TaskNotification(
-                            taskId: taskId,
-                            notificationTime: notificationTime,
-                          );
-
-                          // Firestore에 알림 정보 저장
-                          await ref
-                              .read(notificationRepositoryProvider)
-                              .addNotification(
-                                userId: userId,
-                                notification: notification,
-                              );
-
-                          // 실제 로컬 알림 스케줄링
-                          await NotificationHelper.scheduleNotification(
-                            id: taskId.hashCode, // taskId를 기반으로 고유 ID 생성
-                            title: title, // Task 제목
-                            scheduledTime: notificationTime,
-                            payload: taskId, // 알림 탭 시 taskId 전달
-                          );
-
-                          // 🧪 추가 테스트: 10초 후 알림 (에뮬레이터 테스트용)
-                          // await NotificationHelper.scheduleNotification(
-                          //   id: 8888,
-                          //   title: '🧪 10초 테스트',
-                          //   scheduledTime: DateTime.now().add(const Duration(seconds: 10)),
-                          // );
-
-                          // 🐛 디버그: 대기 중인 알림 확인
-                          // await NotificationHelper.checkPendingNotifications();
-                        }
+                        await ref.read(taskControllerProvider.notifier).addTask(
+                              userId: userId,
+                              task: myTask,
+                              notificationTime: shouldSaveNotification
+                                  ? notificationTime
+                                  : null,
+                            );
                       },
                       child: Container(
                         alignment: Alignment.center,

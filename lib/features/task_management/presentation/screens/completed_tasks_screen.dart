@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_todo_app/common_wigets/async_value_ui.dart';
-import 'package:flutter_todo_app/common_wigets/async_value_widget.dart';
-import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/firestore_repository.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task.dart';
+import 'package:flutter_todo_app/core/widgets/async_value_ui.dart';
+import 'package:flutter_todo_app/core/widgets/async_value_widget.dart';
+import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
+import 'package:flutter_todo_app/features/task_management/application/task_providers.dart';
+import 'package:flutter_todo_app/features/task_management/domain/entities/task.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/widgets/task_item.dart';
 
 class CompletedTasksScreen extends ConsumerWidget {
@@ -13,7 +13,7 @@ class CompletedTasksScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // firebase의 User에서 현재 사용자의 ID를 가져옵니다.
-    final userId = ref.watch(currentUserProvider)?.uid;
+    final userId = ref.watch(activeUserIdProvider);
     // userId가 null이 아니면 loadCompletedTasksProvider를 사용하여 작업 목록을 비동기적으로 로드합니다.
     // completeTasksAsyncValue는 Provider를 watch하고 있기때문에
     // AsyncValue 타입이며, 로딩, 오류, 데이터 상태를 포함할 수 있습니다.
