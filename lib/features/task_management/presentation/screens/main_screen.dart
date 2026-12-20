@@ -1,5 +1,6 @@
 // Flutter의 Material Design 위젯을 사용하기 위해 가져옵니다.
 import 'package:flutter/material.dart';
+import 'package:flutter_todo_app/core/l10n/l10n_extensions.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/screens/accounts_screen.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/screens/add_task_screen.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/screens/all_tasks_screen.dart';
@@ -120,31 +121,31 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
         iconSize: 20.0,
         elevation: 5.0,
         type: BottomNavigationBarType.fixed,
-        items: const [
+        items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            label: 'Home',
-            activeIcon: Icon(Icons.home)
+            icon: const Icon(Icons.home_outlined),
+            label: context.l10n.navHome,
+            activeIcon: const Icon(Icons.home),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.dangerous_outlined),
-            label: 'Incomplete',
-            activeIcon: Icon(Icons.dangerous)
+            icon: const Icon(Icons.dangerous_outlined),
+            label: context.l10n.navIncomplete,
+            activeIcon: const Icon(Icons.dangerous),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.add_circle_outline),
-            label: 'Add',
-            activeIcon: Icon(Icons.add_circle)
+            icon: const Icon(Icons.add_circle_outline),
+            label: context.l10n.navAdd,
+            activeIcon: const Icon(Icons.add_circle),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.check_circle_outline),
-            label: 'Completed',
-            activeIcon: Icon(Icons.check_circle)
+            icon: const Icon(Icons.check_circle_outline),
+            label: context.l10n.navCompleted,
+            activeIcon: const Icon(Icons.check_circle),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.account_circle_outlined),
-            label: 'Account',
-            activeIcon: Icon(Icons.account_circle)
+            icon: const Icon(Icons.account_circle_outlined),
+            label: context.l10n.navAccount,
+            activeIcon: const Icon(Icons.account_circle),
           ),
         ],
       ),

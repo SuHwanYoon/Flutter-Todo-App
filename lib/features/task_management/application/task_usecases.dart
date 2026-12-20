@@ -28,6 +28,7 @@ class TaskUseCases {
     required String userId,
     required Task task,
     DateTime? notificationTime,
+    String reminderBody = "Don't forget!",
   }) async {
     final taskId = await _taskRepository.addTask(task: task, userId: userId);
 
@@ -44,6 +45,7 @@ class TaskUseCases {
         id: taskId.hashCode,
         title: task.title,
         scheduledTime: notificationTime,
+        body: reminderBody,
         payload: taskId,
       );
     }
@@ -99,6 +101,7 @@ class TaskUseCases {
     required TaskNotification notification,
     required String taskTitle,
     required DateTime newTime,
+    String reminderBody = "Don't forget!",
   }) async {
     final updatedNotification = notification.copyWith(
       notificationTime: newTime,
@@ -115,6 +118,7 @@ class TaskUseCases {
       id: notification.taskId.hashCode,
       title: taskTitle,
       scheduledTime: newTime,
+      body: reminderBody,
       payload: notification.taskId,
     );
   }

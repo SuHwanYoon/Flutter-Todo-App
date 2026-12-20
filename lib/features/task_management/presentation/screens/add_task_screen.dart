@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/l10n/l10n_extensions.dart';
 import 'package:flutter_todo_app/core/theme/app_styles.dart';
 import 'package:flutter_todo_app/core/theme/priority_colors.dart';
 import 'package:flutter_todo_app/core/utils/size_config.dart';
@@ -61,32 +62,32 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
         });
       },
       currentTime: _selectedNotificationTime ?? DateTime.now(),
-      locale: picker.LocaleType.ko,
+      locale: datePickerLocaleFor(
+        Localizations.maybeLocaleOf(context) ?? const Locale('en'),
+      ),
     );
   }
 
   // 권한 거부 시 설정 이동 다이얼로그 표시
   void _showPermissionDeniedDialog() {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Notification Permission'),
+        title: Text(l10n.notificationPermissionTitle),
         icon: const Icon(Icons.notifications_off, color: Colors.orange),
-        content: const Text(
-          'Notification permission is required to set reminders.\n\n'
-          'Please enable notifications in Settings.',
-        ),
+        content: Text(l10n.notificationPermissionBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
               AppSettings.openAppSettings(type: AppSettingsType.notification);
             },
-            child: const Text('Go to Settings'),
+            child: Text(l10n.goToSettings),
           ),
         ],
       ),
@@ -95,18 +96,17 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
 
   // 정확한 알람 권한 거부 시 설정 이동 다이얼로그 표시 (Android 12+ 해당)
   void _showExactAlarmPermissionDialog() {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Exact Alarm Permission'),
+        title: Text(l10n.exactAlarmPermissionTitle),
         icon: const Icon(Icons.alarm_add, color: Colors.blue),
-        content: const Text(
-          'To schedule notifications at a precise time, please grant the "Alarms & reminders" permission for this app in your settings.',
-        ),
+        content: Text(l10n.exactAlarmPermissionBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () async {
@@ -115,7 +115,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                   .read(taskControllerProvider.notifier)
                   .openExactAlarmSettings();
             },
-            child: const Text('Go to Settings'),
+            child: Text(l10n.goToSettings),
           ),
         ],
       ),
@@ -153,7 +153,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
         mainScreenKey.currentState?.changeTab(0);
         // MainScreen에서 SnackBar를 표시하도록 요청합니다.
         mainScreenKey.currentState?.showSnackBar(
-          ValidationMessages.taskAdded,
+          context.l10n.taskAddedSuccess,
           backgroundColor: Colors.green,
         );
         // 작업 추가가 완료되었으므로 입력 필드를 초기화합니다.
@@ -169,9 +169,11 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
       }
     });
 
+    final l10n = context.l10n;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Add Task'),
+        title: Text(l10n.addTaskTitle),
       ),
       body: SafeArea(
         child: KeyboardActions(
@@ -186,18 +188,18 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                   children: [
                     // 작업 제목을 입력받는 위젯입니다.
                     TitleDescription(
-                      title: ' Task Title',
+                      title: ' ${l10n.taskTitleLabel}',
                       prefixIcon: Icons.notes,
-                      hintText: 'Enter task title',
+                      hintText: l10n.taskTitleHint,
                       maxLines: 1,
                       controller: _titleController,
                     ),
                     SizedBox(height: SizeConfig.getProportionateHeight(20.0)),
                     // 작업 설명을 입력받는 위젯입니다.
                     TitleDescription(
-                      title: ' Task Description',
+                      title: ' ${l10n.taskDescriptionLabel}',
                       prefixIcon: Icons.description,
-                      hintText: 'Enter task description',
+                      hintText: l10n.taskDescriptionHint,
                       minLines: 4,
                       maxLines: 6,
                       maxLength: 100,
@@ -211,7 +213,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Priority',
+                          l10n.priorityLabel,
                           style: Appstyles.headingTextStyle.copyWith(
                             fontSize: SizeConfig.getProportionateHeight(18),
                             color: colorScheme.onSurface,
@@ -252,7 +254,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                                       : Colors.grey,
                                 ),
                                 child: Text(
-                                  priority,
+                                  localizedPriorityLabel(l10n, priority),
                                   style: Appstyles.normalTextStyle.copyWith(
                                     // 선택된 우선순위에 따라 텍스트 색상을 변경합니다.
                                     color: _selectedPriorityIndex == index
@@ -279,7 +281,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                         ),
                         SizedBox(width: 8),
                         Text(
-                          'Notification',
+                          l10n.notificationLabel,
                           style: Appstyles.headingTextStyle.copyWith(
                             fontSize: SizeConfig.getProportionateHeight(18),
                             color: colorScheme.onSurface,
@@ -351,7 +353,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                               SizedBox(width: 12),
                               Text(
                                 _selectedNotificationTime == null
-                                    ? 'Select notification time'
+                                    ? l10n.selectNotificationTime
                                     : '${_selectedNotificationTime!.year}-${_selectedNotificationTime!.month.toString().padLeft(2, '0')}-${_selectedNotificationTime!.day.toString().padLeft(2, '0')} ${_selectedNotificationTime!.hour.toString().padLeft(2, '0')}:${_selectedNotificationTime!.minute.toString().padLeft(2, '0')}',
                                 style: Appstyles.normalTextStyle.copyWith(
                                   color: _selectedNotificationTime == null
@@ -426,6 +428,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                               notificationTime: shouldSaveNotification
                                   ? notificationTime
                                   : null,
+                              reminderBody: l10n.notificationReminderBody,
                             );
                       },
                       child: Container(
@@ -450,7 +453,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                                     size: 30,
                                   ),
                                   Text(
-                                    'Add Task',
+                                    l10n.addTaskTitle,
                                     style: Appstyles.normalTextStyle.copyWith(
                                       color: Colors.white,
                                       fontSize: 20,
@@ -497,7 +500,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                     Icons.keyboard_hide_rounded,
                     color: colorScheme.primary,
                   ),
-                  tooltip: '키보드 닫기',
+                  tooltip: context.l10n.closeKeyboardTooltip,
                 ),
               );
             },

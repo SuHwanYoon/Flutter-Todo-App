@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/l10n/l10n_extensions.dart';
 import 'package:flutter_todo_app/core/theme/app_styles.dart';
 import 'package:flutter_todo_app/core/utils/size_config.dart';
 import 'package:flutter_todo_app/features/authentication/application/auth_providers.dart';
@@ -16,9 +17,11 @@ class AccountsScreen extends ConsumerWidget {
     final isGuest = ref.watch(isGuestSessionProvider);
     final colorScheme = Theme.of(context).colorScheme;
 
+    final l10n = context.l10n;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Account'),
+        title: Text(l10n.myAccountTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
@@ -40,7 +43,7 @@ class AccountsScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
-                'Account Infomation',
+                l10n.accountInformation,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -54,13 +57,15 @@ class AccountsScreen extends ConsumerWidget {
                 color: colorScheme.primary,
               ),
               Text(
-                isGuest ? 'Guest Mode' : (currentUser?.email ?? 'N/A'),
+                isGuest
+                    ? l10n.guestModeLabel
+                    : (currentUser?.email ?? l10n.notAvailable),
                 style: TextStyle(color: colorScheme.onSurfaceVariant),
               ),
               if (isGuest) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Data is stored locally on this device only.',
+                  l10n.guestLocalOnlyNotice,
                   style: TextStyle(
                     fontSize: 13,
                     color: colorScheme.onSurfaceVariant,
@@ -76,8 +81,8 @@ class AccountsScreen extends ConsumerWidget {
                     builder: (dialogContext) => AlertDialog(
                       title: Text(
                         isGuest
-                            ? 'Return to the sign-in screen?'
-                            : 'Are you sure you want to sign out?',
+                            ? l10n.guestExitDialogTitle
+                            : l10n.signOutConfirmTitle,
                         style: Appstyles.normalTextStyle.copyWith(
                           color: Theme.of(
                             dialogContext,
@@ -85,9 +90,7 @@ class AccountsScreen extends ConsumerWidget {
                         ),
                       ),
                       content: isGuest
-                          ? const Text(
-                              'Your local guest tasks will remain saved on this device.',
-                            )
+                          ? Text(l10n.guestExitDialogBody)
                           : null,
                       icon: Icon(
                         isGuest ? Icons.login : Icons.logout,
@@ -98,7 +101,7 @@ class AccountsScreen extends ConsumerWidget {
                         TextButton(
                           onPressed: () => Navigator.pop(dialogContext),
                           child: Text(
-                            'Cancel',
+                            l10n.commonCancel,
                             style: Appstyles.normalTextStyle.copyWith(
                               color: Theme.of(
                                 dialogContext,
@@ -121,7 +124,7 @@ class AccountsScreen extends ConsumerWidget {
                             navigator.pop();
                           },
                           child: Text(
-                            isGuest ? 'Sign In' : 'Sign Out',
+                            isGuest ? l10n.signInAction : l10n.signOutAction,
                             style: Appstyles.normalTextStyle.copyWith(
                               color: isGuest ? colorScheme.primary : Colors.red,
                             ),
@@ -140,7 +143,7 @@ class AccountsScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    isGuest ? 'Sign In / Register' : 'Sign Out',
+                    isGuest ? l10n.signInOrRegister : l10n.signOutAction,
                     style: Appstyles.titleTextStyle.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,

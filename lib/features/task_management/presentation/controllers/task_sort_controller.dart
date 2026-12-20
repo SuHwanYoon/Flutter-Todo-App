@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_todo_app/core/l10n/app_localizations.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'task_sort_controller.g.dart';
@@ -15,6 +16,23 @@ enum TaskSortOption {
 
 // 정렬 옵션 표시 이름
 extension TaskSortOptionExtension on TaskSortOption {
+  String localizedName(AppLocalizations l10n) {
+    switch (this) {
+      case TaskSortOption.dateNewest:
+        return l10n.sortDateNewest;
+      case TaskSortOption.dateOldest:
+        return l10n.sortDateOldest;
+      case TaskSortOption.priorityHigh:
+        return l10n.sortPriorityHigh;
+      case TaskSortOption.completedFirst:
+        return l10n.sortCompletedFirst;
+      case TaskSortOption.incompleteFirst:
+        return l10n.sortIncompleteFirst;
+      case TaskSortOption.notificationTime:
+        return l10n.sortNotificationTime;
+    }
+  }
+
   String get displayName {
     switch (this) {
       case TaskSortOption.dateNewest:

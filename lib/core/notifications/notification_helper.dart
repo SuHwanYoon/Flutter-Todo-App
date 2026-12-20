@@ -193,6 +193,7 @@ class NotificationHelper {
     required int id,
     required String title,
     required DateTime scheduledTime,
+    String body = "Don't forget!",
     String? payload,
   }) async {
     // 1. 권한 확인
@@ -222,7 +223,7 @@ class NotificationHelper {
           id: id,
           channelKey: 'scheduled_channel',
           title: title,
-          body: "Don't forget!",
+          body: body,
           payload: payload != null ? {'taskId': payload} : null,
           notificationLayout: NotificationLayout.Default,
           wakeUpScreen: true,
@@ -284,12 +285,14 @@ class AwesomeNotificationScheduler implements LocalNotificationScheduler {
     required int id,
     required String title,
     required DateTime scheduledTime,
+    String body = "Don't forget!",
     String? payload,
   }) =>
       NotificationHelper.scheduleNotification(
         id: id,
         title: title,
         scheduledTime: scheduledTime,
+        body: body,
         payload: payload,
       );
 

@@ -5,6 +5,7 @@ abstract interface class LocalNotificationScheduler {
     required int id,
     required String title,
     required DateTime scheduledTime,
+    String body = "Don't forget!",
     String? payload,
   });
 

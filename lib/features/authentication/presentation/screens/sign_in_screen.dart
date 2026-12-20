@@ -1,6 +1,7 @@
 // Flutter의 Material Design 위젯과 Riverpod 상태 관리를 위해 필요한 패키지들을 가져옵니다.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/l10n/l10n_extensions.dart';
 import 'package:flutter_todo_app/core/router/routes.dart';
 import 'package:flutter_todo_app/core/theme/app_styles.dart';
 import 'package:flutter_todo_app/core/utils/size_config.dart';
@@ -47,9 +48,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     // 이메일 또는 비밀번호가 비어있는 경우, 필드에 에러 메시지를 표시합니다.
     if (email.isEmpty || password.isEmpty) {
       setState(() {
-        _emailError = email.isEmpty ? ValidationMessages.requiredField : null;
+        _emailError = email.isEmpty ? context.l10n.validationRequiredField : null;
         _passwordError = password.isEmpty
-            ? ValidationMessages.requiredField
+            ? context.l10n.validationRequiredField
             : null;
       });
     } else {
@@ -139,14 +140,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 children: [
                   // 화면 상단의 제목 텍스트입니다.
                   Text(
-                    'Sign In to your account! 🔐',
+                    context.l10n.signInTitle,
                     style: Appstyles.titleTextStyle,
                   ),
                   // 위젯들 사이에 수직 간격을 주기 위한 SizedBox입니다.
                   SizedBox(height: SizeConfig.getProportionateHeight(25)),
                   // 이메일 입력을 위한 공통 텍스트 필드 위젯입니다.
                   CommonTextField(
-                    hintText: 'Enter your email',
+                    hintText: context.l10n.emailHint,
                     textInputType: TextInputType.emailAddress,
                     controller: _emailEditingController,
                     errorText: _emailError,
@@ -155,7 +156,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   // 비밀번호 입력을 위한 공통 텍스트 필드 위젯입니다.
                   // obscureText를 true로 설정하여 입력 내용이 가려지도록 합니다.
                   CommonTextField(
-                    hintText: 'Enter password',
+                    hintText: context.l10n.passwordHint,
                     textInputType: TextInputType.text,
                     obscureText: true,
                     controller: _passwordEditingController,
@@ -204,7 +205,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       child: state.isLoading
                           ? const CircularProgressIndicator(color: Colors.white)
                           : Text(
-                              'Sign In 🔓',
+                              context.l10n.signInButton,
                               style: Appstyles.normalTextStyle.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -221,23 +222,25 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     // 자식 위젯들을 주 축(가로)의 중앙에 정렬합니다.
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // 왼쪽 구분선입니다. 화면 너비의 40%를 차지합니다.
-                      Container(
-                        height: SizeConfig.getProportionateHeight(1),
-                        width: SizeConfig.screenWidth * 0.40,
-                        decoration: const BoxDecoration(color: Colors.grey),
+                      // 왼쪽 구분선입니다.
+                      Expanded(
+                        child: Container(
+                          height: SizeConfig.getProportionateHeight(1),
+                          decoration: const BoxDecoration(color: Colors.grey),
+                        ),
                       ),
                       // "OR" 텍스트와 구분선 사이의 간격을 줍니다.
                       SizedBox(width: SizeConfig.getProportionateWidth(10)),
                       // "OR" 텍스트를 표시합니다.
-                      Text('OR', style: Appstyles.normalTextStyle),
+                      Text(context.l10n.orDivider, style: Appstyles.normalTextStyle),
                       // "OR" 텍스트와 구분선 사이의 간격을 줍니다.
                       SizedBox(width: SizeConfig.getProportionateWidth(10)),
-                      // 오른쪽 구분선입니다. 화면 너비의 40%를 차지합니다.
-                      Container(
-                        height: SizeConfig.getProportionateHeight(1),
-                        width: SizeConfig.screenWidth * 0.40,
-                        decoration: const BoxDecoration(color: Colors.grey),
+                      // 오른쪽 구분선입니다.
+                      Expanded(
+                        child: Container(
+                          height: SizeConfig.getProportionateHeight(1),
+                          decoration: const BoxDecoration(color: Colors.grey),
+                        ),
                       ),
                     ],
                   ),
@@ -362,9 +365,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                   .enterGuestMode();
                             },
                       icon: const Icon(Icons.person_outline),
-                      label: const Text(
-                        'Continue as Guest',
-                        style: TextStyle(
+                      label: Text(
+                        context.l10n.continueAsGuest,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -380,11 +383,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   ),
                   SizedBox(height: SizeConfig.getProportionateHeight(24)),
                   // 계정이 없는 사용자를 위한 회원가입 화면 이동 UI입니다.
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        'Don\'t have an account?',
+                        context.l10n.dontHaveAccount,
                         style: Appstyles.normalTextStyle,
                       ),
                       // GestureDetector는 터치 이벤트를 감지하는 위젯입니다.
@@ -395,7 +399,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           context.goNamed(AppRoutes.register.name);
                         },
                         child: Text(
-                          ' Register👤',
+                          context.l10n.registerLink,
                           style: Appstyles.normalTextStyle.copyWith(
                             color: Colors.green,
                             fontWeight: FontWeight.bold,
