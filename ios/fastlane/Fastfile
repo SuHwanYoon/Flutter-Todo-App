@@ -165,6 +165,21 @@ platform :ios do
       end
 
       upload_to_app_store(deliver_options)
+
+      # 9. Explicitly attach the processed build (deliver skips select_build when submit_for_review is false)
+      Spaceship::ConnectAPI.token ||= Spaceship::ConnectAPI::Token.from(hash: api_key)
+      app = Spaceship::ConnectAPI::App.find(APP_IDENTIFIER)
+      store_version = app&.get_app_store_versions(
+        filter: { platform: "IOS", versionString: version_name }
+      )&.first
+      uploaded_build = app&.get_builds(filter: { version: next_build_number.to_s })
+        &.find { |b| b.processing_state == "VALID" }
+      if store_version && uploaded_build
+        store_version.select_build(build_id: uploaded_build.id)
+        UI.success("Attached build #{next_build_number} to App Store version #{version_name}")
+      else
+        UI.important("Could not auto-attach build #{next_build_number} to App Store version #{version_name}; verify in App Store Connect.")
+      end
     ensure
       sh("git", "checkout", "--", project_pbxproj) if File.exist?(project_pbxproj)
     end
