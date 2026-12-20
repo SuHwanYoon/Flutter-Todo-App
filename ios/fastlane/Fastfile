@@ -92,13 +92,21 @@ platform :ios do
 
     begin
       # 4. Generate Flutter build config with explicit build-name & build-number
-      Dir.chdir("../..") do
-        sh(
-          "flutter", "build", "ios",
-          "--release", "--config-only", "--no-codesign",
-          "--build-name=#{version_name}",
-          "--build-number=#{next_build_number}"
-        )
+      # Run outside Bundler env so Flutter/CocoaPods uses system pod without RUBYOPT/BUNDLE_GEMFILE interference
+      run_flutter_config = lambda do
+        Dir.chdir("../..") do
+          sh(
+            "flutter", "build", "ios",
+            "--release", "--config-only", "--no-codesign",
+            "--build-name=#{version_name}",
+            "--build-number=#{next_build_number}"
+          )
+        end
+      end
+      if defined?(Bundler)
+        Bundler.with_unbundled_env(&run_flutter_config)
+      else
+        run_flutter_config.call
       end
 
       # 5. Apply manual Match signing temporarily to Runner Release configuration
