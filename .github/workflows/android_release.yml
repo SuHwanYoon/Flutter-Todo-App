@@ -31,6 +31,9 @@ concurrency:
   group: android-release
   cancel-in-progress: false
 
+permissions:
+  contents: write
+
 jobs:
   release-android:
     name: Test, Build & Upload Android Draft
@@ -119,3 +122,7 @@ jobs:
           printf '%s' "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64" | tr -d '\r\n' | base64 --decode > "$PLAY_KEY_PATH"
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH="$PLAY_KEY_PATH" bundle exec fastlane android release_play_draft
           rm -f "$PLAY_KEY_PATH"
+
+      - name: Sync pubspec.yaml version to main
+        if: github.ref == 'refs/heads/main'
+        run: bash .github/scripts/sync_pubspec_version.sh "$SYNCED_VERSION_NAME" "$SYNCED_BUILD_NUMBER"

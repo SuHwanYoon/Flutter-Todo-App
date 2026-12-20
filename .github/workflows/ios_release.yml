@@ -18,6 +18,9 @@ concurrency:
   group: ios-release
   cancel-in-progress: false
 
+permissions:
+  contents: write
+
 jobs:
   release-ios:
     name: Test, Build & Upload iOS Draft
@@ -110,3 +113,7 @@ jobs:
           RELEASE_VERSION_NAME: ${{ inputs.version_name }}
           RELEASE_NOTES: ${{ inputs.release_notes }}
         run: bundle exec fastlane ios release_app_store_draft
+
+      - name: Sync pubspec.yaml version to main
+        if: github.ref == 'refs/heads/main'
+        run: bash .github/scripts/sync_pubspec_version.sh "$SYNCED_VERSION_NAME" "$SYNCED_BUILD_NUMBER"
