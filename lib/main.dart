@@ -3,13 +3,14 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/notifications/notification_helper.dart';
+import 'package:flutter_todo_app/core/router/routes.dart';
+import 'package:flutter_todo_app/core/theme/theme_provider.dart';
 import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
-import 'package:flutter_todo_app/features/authentication/application/session_cleanup_helper.dart';
-import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
+import 'package:flutter_todo_app/features/authentication/data/repositories/firebase_auth_repository.dart';
+import 'package:flutter_todo_app/features/authentication/data/services/session_cleanup_helper.dart';
+import 'package:flutter_todo_app/features/authentication/domain/entities/auth_constants.dart';
 import 'package:flutter_todo_app/firebase_options.dart';
-import 'package:flutter_todo_app/routes/routes.dart';
-import 'package:flutter_todo_app/utils/theme_provider.dart';
-import 'package:flutter_todo_app/utils/notification_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // 앱이 처음 시작될 때 실행되는 메인 함수입니다.
@@ -30,7 +31,7 @@ void main() async {
   final prefs = await SharedPreferences.getInstance();
   try {
     await SessionCleanupHelper.clearStaleSessionOnFreshInstall(
-      signOut: AuthRepository(FirebaseAuth.instance).signOut,
+      signOut: FirebaseAuthRepository(FirebaseAuth.instance).signOut,
       prefs: prefs,
     );
   } catch (e) {

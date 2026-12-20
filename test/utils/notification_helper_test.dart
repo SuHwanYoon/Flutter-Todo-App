@@ -4,7 +4,7 @@ import 'package:awesome_notifications/awesome_notifications_method_channel.dart'
 import 'package:awesome_notifications/awesome_notifications_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_todo_app/utils/notification_helper.dart';
+import 'package:flutter_todo_app/core/notifications/notification_helper.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

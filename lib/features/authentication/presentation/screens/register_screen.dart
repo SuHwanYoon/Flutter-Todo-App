@@ -1,12 +1,12 @@
 // Flutter의 Material Design 위젯과 Riverpod 상태 관리를 위해 필요한 패키지들을 가져옵니다.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_todo_app/common_wigets/async_value_ui.dart';
+import 'package:flutter_todo_app/core/router/routes.dart';
+import 'package:flutter_todo_app/core/theme/app_styles.dart';
+import 'package:flutter_todo_app/core/utils/size_config.dart';
+import 'package:flutter_todo_app/core/widgets/async_value_ui.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/controllers/auth_controller.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/widgets/common_text_field.dart';
-import 'package:flutter_todo_app/routes/routes.dart';
-import 'package:flutter_todo_app/utils/app_styles.dart';
-import 'package:flutter_todo_app/utils/size_config.dart';
 import 'package:go_router/go_router.dart';
 
 // RegisterScreen은 ConsumerStatefulWidget입니다.

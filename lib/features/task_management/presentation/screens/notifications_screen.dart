@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_todo_app/common_wigets/async_value_widget.dart';
+import 'package:flutter_todo_app/core/theme/priority_colors.dart';
+import 'package:flutter_todo_app/core/widgets/async_value_widget.dart';
 import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
-import 'package:flutter_todo_app/features/task_management/data/firestore_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/notification_repository.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task_notification.dart';
-import 'package:flutter_todo_app/utils/notification_helper.dart';
-import 'package:flutter_todo_app/utils/priority_colors.dart';
+import 'package:flutter_todo_app/features/task_management/application/task_providers.dart';
+import 'package:flutter_todo_app/features/task_management/domain/entities/task.dart';
+import 'package:flutter_todo_app/features/task_management/domain/entities/task_notification.dart';
+import 'package:flutter_todo_app/features/task_management/presentation/controllers/task_controller.dart';
 import 'package:intl/intl.dart';
 
 /// Displays past and upcoming task notifications with individual and bulk delete.
@@ -27,7 +26,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     super.initState();
     // 알림 목록을 확인하면 OS 알림센터의 기존 알림과 앱 아이콘 배지를 0으로 초기화합니다.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      NotificationHelper.clearDisplayedNotificationsAndResetBadge();
+      ref
+          .read(taskControllerProvider.notifier)
+          .clearDisplayedNotificationsAndResetBadge();
     });
   }
 
@@ -35,11 +36,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     required String userId,
     required TaskNotification notification,
   }) async {
-    await ref.read(notificationRepositoryProvider).deleteNotification(
+    await ref.read(taskControllerProvider.notifier).deleteNotification(
           userId: userId,
-          notificationId: notification.id,
+          notification: notification,
         );
-    await NotificationHelper.cancelNotification(notification.taskId.hashCode);
 
     if (mounted) {
       ScaffoldMessenger.of(context)
@@ -88,9 +88,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     if (confirmed != true) return;
 
     await ref
-        .read(notificationRepositoryProvider)
+        .read(taskControllerProvider.notifier)
         .deleteAllNotifications(userId: userId);
-    await NotificationHelper.cancelAllNotifications();
 
     if (mounted) {
       ScaffoldMessenger.of(context)
@@ -146,16 +145,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               onPressed: () async {
                 final navigator = Navigator.of(dialogContext);
                 final nextCompleted = !task.isCompleted;
-                await ref
-                    .read(firestoreRepositoryProvider)
-                    .updateTaskCompletion(
+                await ref.read(taskControllerProvider.notifier).toggleTaskCompletion(
                       userId: userId,
                       taskId: task.id,
                       isCompleted: nextCompleted,
                     );
-                if (nextCompleted) {
-                  await NotificationHelper.cancelNotification(task.id.hashCode);
-                }
                 navigator.pop();
               },
               child: Text(

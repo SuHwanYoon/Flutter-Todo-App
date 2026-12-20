@@ -1,10 +1,10 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_todo_app/features/task_management/data/local/app_database.dart';
-import 'package:flutter_todo_app/features/task_management/data/local/local_notification_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/local/local_task_repository.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task_notification.dart';
+import 'package:flutter_todo_app/features/task_management/data/datasources/local/app_database.dart';
+import 'package:flutter_todo_app/features/task_management/data/repositories/local_notification_repository.dart';
+import 'package:flutter_todo_app/features/task_management/data/repositories/local_task_repository.dart';
+import 'package:flutter_todo_app/features/task_management/domain/entities/task.dart';
+import 'package:flutter_todo_app/features/task_management/domain/entities/task_notification.dart';
 
 void main() {
   late AppDatabase db;

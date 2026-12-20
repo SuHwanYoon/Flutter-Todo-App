@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/theme/theme_provider.dart';
 import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/controllers/auth_controller.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/screens/delete_account_screen.dart';
-import 'package:flutter_todo_app/utils/theme_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SettingsScreen extends ConsumerWidget {

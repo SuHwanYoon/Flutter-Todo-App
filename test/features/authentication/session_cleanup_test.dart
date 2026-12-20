@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_todo_app/features/authentication/application/session_cleanup_helper.dart';
-import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
+import 'package:flutter_todo_app/features/authentication/data/repositories/firebase_auth_repository.dart';
+import 'package:flutter_todo_app/features/authentication/data/services/session_cleanup_helper.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -87,7 +87,7 @@ void main() {
     test('signs out from both FirebaseAuth and GoogleSignIn', () async {
       final fakeAuth = _FakeFirebaseAuth();
       final fakeGoogleSignIn = _FakeGoogleSignIn();
-      final repository = AuthRepository(
+      final repository = FirebaseAuthRepository(
         fakeAuth,
         googleSignIn: fakeGoogleSignIn,
       );
@@ -101,7 +101,7 @@ void main() {
     test('completes even when GoogleSignIn.signOut throws', () async {
       final fakeAuth = _FakeFirebaseAuth();
       final fakeGoogleSignIn = _FakeGoogleSignIn(shouldThrowOnSignOut: true);
-      final repository = AuthRepository(
+      final repository = FirebaseAuthRepository(
         fakeAuth,
         googleSignIn: fakeGoogleSignIn,
       );

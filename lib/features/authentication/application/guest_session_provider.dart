@@ -1,15 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
+import 'package:flutter_todo_app/features/authentication/application/auth_providers.dart';
+import 'package:flutter_todo_app/features/authentication/domain/entities/auth_constants.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 part 'guest_session_provider.g.dart';
-
-/// 게스트 모드일 때 Task/Notification 저장소 호출에 전달하는 고정 사용자 ID입니다.
-const String guestUserId = 'guest';
-
-/// 게스트 로그인 상태 여부를 저장하는 SharedPreferences 키입니다.
-const String isGuestModeKey = 'is_guest_mode';
 
 /// 앱 시작 전 main()에서 읽어온 초기 게스트 모드 상태입니다.
 final initialGuestModeProvider = Provider<bool>((ref) => false);

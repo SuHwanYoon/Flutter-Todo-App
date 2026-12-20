@@ -1,35 +1,32 @@
 import 'package:awesome_notifications/awesome_notifications_method_channel.dart';
 import 'package:awesome_notifications/awesome_notifications_platform_interface.dart';
 import 'package:drift/native.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_todo_app/core/notifications/notification_helper.dart';
+import 'package:flutter_todo_app/features/authentication/application/auth_providers.dart';
 import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
-import 'package:flutter_todo_app/features/authentication/application/session_cleanup_helper.dart';
-import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
+import 'package:flutter_todo_app/features/authentication/data/services/session_cleanup_helper.dart';
+import 'package:flutter_todo_app/features/authentication/domain/entities/auth_constants.dart';
+import 'package:flutter_todo_app/features/authentication/domain/entities/auth_user.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/screens/accounts_screen.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/screens/settings_screen.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/screens/sign_in_screen.dart';
-import 'package:flutter_todo_app/features/task_management/data/firestore_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/local/app_database.dart';
-import 'package:flutter_todo_app/features/task_management/data/local/local_notification_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/local/local_task_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/notification_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/task_notification_repository.dart';
-import 'package:flutter_todo_app/features/task_management/data/task_repository.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task_notification.dart';
-import 'package:flutter_todo_app/utils/notification_helper.dart';
+import 'package:flutter_todo_app/features/task_management/application/task_providers.dart';
+import 'package:flutter_todo_app/features/task_management/data/datasources/local/app_database.dart';
+import 'package:flutter_todo_app/features/task_management/data/repositories/local_notification_repository.dart';
+import 'package:flutter_todo_app/features/task_management/data/repositories/local_task_repository.dart';
+import 'package:flutter_todo_app/features/task_management/domain/entities/task_notification.dart';
+import 'package:flutter_todo_app/features/task_management/domain/repositories/task_notification_repository.dart';
+import 'package:flutter_todo_app/features/task_management/domain/repositories/task_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _FakeUser extends Fake implements User {
-  @override
-  String get uid => 'firebase-uid-123';
-
-  @override
-  String? get email => 'user@example.com';
-}
+const _fakeAuthUser = AuthUser(
+  uid: 'firebase-uid-123',
+  email: 'user@example.com',
+);
 
 class _FakeTaskRepository extends Fake implements TaskRepository {
   final List<String> deletedUserDataIds = [];
@@ -98,11 +95,11 @@ void main() {
       expect(container.read(isGuestSessionProvider), isTrue);
       expect(container.read(activeUserIdProvider), guestUserId);
       expect(
-        container.read(firestoreRepositoryProvider),
+        container.read(taskRepositoryProvider),
         isA<LocalTaskRepository>(),
       );
       expect(
-        container.read(notificationRepositoryProvider),
+        container.read(taskNotificationRepositoryProvider),
         isA<LocalNotificationRepository>(),
       );
 
@@ -119,7 +116,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           initialGuestModeProvider.overrideWithValue(true),
-          currentUserProvider.overrideWithValue(_FakeUser()),
+          currentUserProvider.overrideWithValue(_fakeAuthUser),
         ],
       );
       addTearDown(container.dispose);
@@ -151,7 +148,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           currentUserProvider.overrideWithValue(null),
-          notificationRepositoryProvider.overrideWithValue(fakeNotificationRepo),
+          taskNotificationRepositoryProvider.overrideWithValue(fakeNotificationRepo),
         ],
       );
       addTearDown(container.dispose);
@@ -200,7 +197,7 @@ void main() {
           overrides: [
             initialGuestModeProvider.overrideWithValue(true),
             currentUserProvider.overrideWithValue(null),
-            firestoreRepositoryProvider.overrideWithValue(fakeTaskRepo),
+            taskRepositoryProvider.overrideWithValue(fakeTaskRepo),
           ],
           child: const MaterialApp(home: SettingsScreen()),
         ),

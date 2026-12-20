@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_todo_app/utils/app_styles.dart';
+import 'package:flutter_todo_app/core/theme/app_styles.dart';
 
 // CommonTextField는 앱 전체에서 공통적으로 사용될 텍스트 입력 필드 위젯입니다.
 // 이메일, 비밀번호 등 다양한 종류의 텍스트 입력을 처리할 수 있도록 만들어졌습니다.

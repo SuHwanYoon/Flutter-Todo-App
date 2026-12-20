@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_todo_app/common_wigets/async_value_ui.dart';
-import 'package:flutter_todo_app/common_wigets/async_value_widget.dart';
+import 'package:flutter_todo_app/core/widgets/async_value_ui.dart';
+import 'package:flutter_todo_app/core/widgets/async_value_widget.dart';
 import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
-import 'package:flutter_todo_app/features/task_management/data/firestore_repository.dart';
-import 'package:flutter_todo_app/features/task_management/domain/task.dart';
+import 'package:flutter_todo_app/features/task_management/application/task_providers.dart';
+import 'package:flutter_todo_app/features/task_management/domain/entities/task.dart';
 import 'package:flutter_todo_app/features/task_management/presentation/widgets/task_item.dart';
 
 class IncompleteTasksScreen extends ConsumerWidget {

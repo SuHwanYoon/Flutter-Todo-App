@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_todo_app/utils/app_styles.dart';
-import 'package:flutter_todo_app/utils/size_config.dart';
+import 'package:flutter_todo_app/core/theme/app_styles.dart';
+import 'package:flutter_todo_app/core/utils/size_config.dart';
 
 //stateless widget은 상태가 없는 위젯입니다.
 //즉, 위젯이 생성된 후에는 변경되지 않는다는 의미입니다.
