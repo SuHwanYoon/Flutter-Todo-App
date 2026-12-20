@@ -145,28 +145,23 @@ platform :ios do
         skip_waiting_for_build_processing: false
       )
 
-      # 8. Create/open the App Store version and attach the processed build (leave review submission manual)
-      release_notes_text = (options[:release_notes] || ENV["RELEASE_NOTES"]).to_s.strip
-      deliver_options = {
+      # 8. Create/open the App Store version (always skip metadata in deliver; localized What's New updated below)
+      upload_to_app_store(
         api_key: api_key,
         app_identifier: APP_IDENTIFIER,
         app_version: version_name,
         build_number: next_build_number.to_s,
         skip_binary_upload: true,
         skip_screenshots: true,
-        skip_metadata: release_notes_text.empty?,
+        skip_metadata: true,
         submit_for_review: false,
         automatic_release: false,
         run_precheck_before_submit: false,
         force: true
-      }
-      unless release_notes_text.empty?
-        deliver_options[:release_notes] = { "default" => release_notes_text }
-      end
-
-      upload_to_app_store(deliver_options)
+      )
 
       # 9. Explicitly attach the processed build (deliver skips select_build when submit_for_review is false)
+      #    and update per-locale What's New (ko / ja) when provided in Run workflow inputs.
       Spaceship::ConnectAPI.token ||= Spaceship::ConnectAPI::Token.from(hash: api_key)
       app = Spaceship::ConnectAPI::App.find(APP_IDENTIFIER)
       store_version = app&.get_app_store_versions(
@@ -179,6 +174,21 @@ platform :ios do
         UI.success("Attached build #{next_build_number} to App Store version #{version_name}")
       else
         UI.important("Could not auto-attach build #{next_build_number} to App Store version #{version_name}; verify in App Store Connect.")
+      end
+
+      notes_ko = (options[:release_notes_ko] || ENV["RELEASE_NOTES_KO"]).to_s.gsub('\n', "\n").strip
+      notes_ja = (options[:release_notes_ja] || ENV["RELEASE_NOTES_JA"]).to_s.gsub('\n', "\n").strip
+      notes_by_locale = {}
+      notes_by_locale["ko"] = notes_ko unless notes_ko.empty?
+      notes_by_locale["ja"] = notes_ja unless notes_ja.empty?
+
+      if store_version && !notes_by_locale.empty?
+        store_version.get_app_store_version_localizations.each do |loc|
+          text = notes_by_locale[loc.locale]
+          next unless text
+          loc.update(attributes: { whats_new: text })
+          UI.success("Updated App Store Connect What's New for '#{loc.locale}'")
+        end
       end
 
       if ENV["GITHUB_ENV"] && !ENV["GITHUB_ENV"].empty?

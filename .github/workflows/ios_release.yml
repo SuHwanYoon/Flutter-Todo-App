@@ -8,8 +8,13 @@ on:
         required: false
         type: string
         default: ""
-      release_notes:
-        description: "What's New release notes (optional; leave blank to write in App Store Connect)."
+      release_notes_ko:
+        description: "Korean What's New (ko). Use \\n for line breaks; leave blank to skip."
+        required: false
+        type: string
+        default: ""
+      release_notes_ja:
+        description: "Japanese What's New (ja). Use \\n for line breaks; leave blank to skip."
         required: false
         type: string
         default: ""
@@ -111,7 +116,8 @@ jobs:
           MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
           RELEASE_VERSION_NAME: ${{ inputs.version_name }}
-          RELEASE_NOTES: ${{ inputs.release_notes }}
+          RELEASE_NOTES_KO: ${{ inputs.release_notes_ko }}
+          RELEASE_NOTES_JA: ${{ inputs.release_notes_ja }}
         run: bundle exec fastlane ios release_app_store_draft
 
       - name: Sync pubspec.yaml version to main

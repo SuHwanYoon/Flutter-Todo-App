@@ -1,3 +1,6 @@
+require "supply"
+require "supply/client"
+
 default_platform(:android)
 
 platform :android do
@@ -23,6 +26,18 @@ platform :android do
 
     release_status = (options[:release_status] || ENV["PLAY_RELEASE_STATUS"]).to_s.strip
     release_status = "draft" if release_status.empty?
+
+    notes_ko = (options[:release_notes_ko] || ENV["RELEASE_NOTES_KO"]).to_s.gsub('\n', "\n").strip
+    notes_ja = (options[:release_notes_ja] || ENV["RELEASE_NOTES_JA"]).to_s.gsub('\n', "\n").strip
+    notes_by_lang = {}
+    notes_by_lang["ko-KR"] = notes_ko unless notes_ko.empty?
+    notes_by_lang["ja-JP"] = notes_ja unless notes_ja.empty?
+
+    notes_by_lang.each do |lang, text|
+      if text.length > 500
+        UI.user_error!("Google Play release notes for '#{lang}' exceed 500 characters (#{text.length})")
+      end
+    end
 
     # 2. Increment versionCode monotonically across all Google Play tracks + pubspec.yaml
     remote_codes = []
@@ -75,6 +90,43 @@ platform :android do
       skip_upload_screenshots: true,
       skip_upload_changelogs: true
     )
+
+    # 5. Update localized What's New release notes (ko-KR / ja-JP) when provided
+    unless notes_by_lang.empty?
+      Supply.config = FastlaneCore::Configuration.create(Supply::Options.available_options, {
+        package_name: PACKAGE_NAME,
+        json_key: json_key_path
+      })
+      client = Supply::Client.make_from_config
+      client.begin_edit(package_name: PACKAGE_NAME)
+      begin
+        play_track = client.tracks(track).first
+        target_release = (play_track&.releases || []).find do |r|
+          (r.version_codes || []).map(&:to_s).include?(next_version_code.to_s)
+        end
+        if play_track && target_release
+          target_release.release_notes = notes_by_lang.map do |lang, text|
+            Google::Apis::AndroidpublisherV3::LocalizedText.new(
+              language: lang,
+              text: text
+            )
+          end
+          client.upload_changelogs(play_track, track)
+          client.commit_current_edit!
+          UI.success("Updated Google Play release notes for #{notes_by_lang.keys.join(', ')}")
+        else
+          client.abort_current_edit
+          UI.important("Could not locate release #{next_version_code} on '#{track}' for changelogs; verify in Play Console.")
+        end
+      rescue => e
+        begin
+          client.abort_current_edit
+        rescue StandardError
+          nil
+        end
+        raise e
+      end
+    end
 
     if ENV["GITHUB_ENV"] && !ENV["GITHUB_ENV"].empty?
       File.open(ENV["GITHUB_ENV"], "a") do |f|

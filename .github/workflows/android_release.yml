@@ -26,6 +26,16 @@ on:
         options:
           - draft
           - completed
+      release_notes_ko:
+        description: "Korean What's New (ko-KR, max 500 chars). Use \\n for line breaks; leave blank to skip."
+        required: false
+        type: string
+        default: ""
+      release_notes_ja:
+        description: "Japanese What's New (ja-JP, max 500 chars). Use \\n for line breaks; leave blank to skip."
+        required: false
+        type: string
+        default: ""
 
 concurrency:
   group: android-release
@@ -117,6 +127,8 @@ jobs:
           RELEASE_VERSION_NAME: ${{ inputs.version_name }}
           PLAY_TRACK: ${{ inputs.track }}
           PLAY_RELEASE_STATUS: ${{ inputs.release_status }}
+          RELEASE_NOTES_KO: ${{ inputs.release_notes_ko }}
+          RELEASE_NOTES_JA: ${{ inputs.release_notes_ja }}
         run: |
           PLAY_KEY_PATH="$RUNNER_TEMP/google-play-service-account.json"
           printf '%s' "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_BASE64" | tr -d '\r\n' | base64 --decode > "$PLAY_KEY_PATH"
