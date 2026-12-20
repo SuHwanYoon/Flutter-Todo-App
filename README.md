@@ -16,13 +16,13 @@
 
 ## 📱 スクリーンショット
 
-| サインイン / ゲストログイン | マイタスク (ライト) | マイタスク (ダーク) |
-| :---: | :---: | :---: |
-| <img src="screenShots/ja_sign_in.png" width="220" alt="サインイン画面"> | <img src="screenShots/ja_all_tasks.png" width="220" alt="マイタスク一覧（ライト）"> | <img src="screenShots/ja_all_tasks_dark.png" width="220" alt="マイタスク一覧（ダーク）"> |
+| サインイン / ゲストログイン | マイタスク (ライト) | マイタスク (ダーク) | タスク追加・通知設定 |
+| :---: | :---: | :---: | :---: |
+| <img src="screenShots/ja_sign_in.png" width="195" alt="サインイン画面"> | <img src="screenShots/ja_all_tasks.png" width="195" alt="マイタスク一覧（ライト）"> | <img src="screenShots/ja_all_tasks_dark.png" width="195" alt="マイタスク一覧（ダーク）"> | <img src="screenShots/ja_add_task.png" width="195" alt="タスク追加画面"> |
 
-| タスク追加・通知日時設定 | 通知一覧 (過去 / 予定) | 設定 (テーマ / 言語切替) |
-| :---: | :---: | :---: |
-| <img src="screenShots/ja_add_task.png" width="220" alt="タスク追加画面"> | <img src="screenShots/ja_notifications.png" width="220" alt="通知画面"> | <img src="screenShots/ja_settings.png" width="220" alt="設定画面"> |
+| 通知一覧 (過去 / 予定) | ローカル通知 (ロック画面) | ゲストモードアカウント | 設定 (テーマ / 言語切替) |
+| :---: | :---: | :---: | :---: |
+| <img src="screenShots/ja_notifications.png" width="195" alt="通知画面"> | <img src="screenShots/ja_local_notification.png" width="195" alt="ローカル通知バナー"> | <img src="screenShots/ja_account.png" width="195" alt="ゲストモードアカウント画面"> | <img src="screenShots/ja_settings.png" width="195" alt="設定画面"> |
 
 ---
 
