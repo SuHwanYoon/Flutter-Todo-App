@@ -1,0 +1,79 @@
+default_platform(:android)
+
+platform :android do
+  PACKAGE_NAME = "com.yoon.flutter_todo_app"
+
+  desc "Build signed Android App Bundle (.aab) and upload to Google Play as draft"
+  lane :release_play_draft do |options|
+    json_key_path = ENV["GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH"].to_s.strip
+    UI.user_error!("Missing GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH") if json_key_path.empty? || !File.exist?(json_key_path)
+
+    # 1. Resolve version name (Run workflow input > pubspec.yaml)
+    pubspec_path = File.expand_path("../../pubspec.yaml", __dir__)
+    pubspec_content = File.read(pubspec_path)
+    pubspec_version = pubspec_content[/^version:\s*([^\s+#]+)/, 1]
+    pubspec_build = pubspec_content[/^version:\s*[^\s+#]+\+(\d+)/, 1].to_i
+
+    version_name = (options[:version_name] || ENV["RELEASE_VERSION_NAME"]).to_s.strip
+    version_name = pubspec_version if version_name.empty?
+    UI.user_error!("Could not determine app version from input or pubspec.yaml") if version_name.to_s.empty?
+
+    track = (options[:track] || ENV["PLAY_TRACK"]).to_s.strip
+    track = "production" if track.empty?
+
+    release_status = (options[:release_status] || ENV["PLAY_RELEASE_STATUS"]).to_s.strip
+    release_status = "draft" if release_status.empty?
+
+    # 2. Increment versionCode monotonically across all Google Play tracks + pubspec.yaml
+    remote_codes = []
+    %w[production beta alpha internal].each do |track_name|
+      begin
+        codes = google_play_track_version_codes(
+          package_name: PACKAGE_NAME,
+          track: track_name,
+          json_key: json_key_path
+        )
+        remote_codes.concat(codes.map(&:to_i))
+      rescue => e
+        UI.message("Skipping track '#{track_name}' lookup (#{e.message})")
+      end
+    end
+
+    next_version_code = [remote_codes.max.to_i, pubspec_build].max + 1
+    UI.message("Preparing Android release v#{version_name} (#{next_version_code}) -> #{track} (#{release_status})")
+
+    # 3. Build signed AAB outside Bundler env
+    run_flutter_build = lambda do
+      Dir.chdir("../..") do
+        sh(
+          "flutter", "build", "appbundle",
+          "--release",
+          "--build-name=#{version_name}",
+          "--build-number=#{next_version_code}"
+        )
+      end
+    end
+    if defined?(Bundler)
+      Bundler.with_unbundled_env(&run_flutter_build)
+    else
+      run_flutter_build.call
+    end
+
+    aab_path = File.expand_path("../../build/app/outputs/bundle/release/app-release.aab", __dir__)
+    UI.user_error!("Missing built AAB at #{aab_path}") unless File.exist?(aab_path)
+
+    # 4. Upload AAB to Google Play Console as draft (or internal) without touching existing store listing
+    upload_to_play_store(
+      json_key: json_key_path,
+      package_name: PACKAGE_NAME,
+      aab: aab_path,
+      track: track,
+      release_status: release_status,
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: true
+    )
+  end
+end
