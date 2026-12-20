@@ -61,6 +61,21 @@
 
 ---
 
+## 🤔 技術選定の理由
+
+| 技術・ライブラリ | 選定理由（比較・設計上の意図） |
+| :--- | :--- |
+| **Riverpod (`riverpod_generator`)** | `BuildContext` に依存せず純粋な DI コンテナとして機能するため、Repository・UseCase・Controller 間の依存関係を一貫して管理できます。テスト時の `ProviderScope` によるモック差し替えや、ログイン状態に応じた **Firestore ↔ Drift の実装切り替え**が容易な点を評価して採用しました。 |
+| **Freezed** | `Timestamp` など Firestore 固有型への依存をドメイン層から排除し、イミュータブルな値オブジェクト（`Task`, `TaskNotification`, `AuthUser`）を簡潔に定義するために採用しました。`copyWith` と値比較の自動生成により、状態更新のバグとテストコストを抑えています。 |
+| **Drift (SQLite)** | `shared_preferences` のようなキーバリュー保存ではなく、日付ソート・完了状態フィルタ・タスク削除時の関連通知一括削除を型安全かつ高速に処理するため選定しました。ストリーム監視（`watch`）にも対応しているため、Firestore 版 Repository と同じリアクティブな UI 更新を実現できています。 |
+| **Firebase Auth / Cloud Firestore** | メール・Google・Apple サインインを一つの認証基盤で統合でき、会員ユーザー向けのリアルタイム同期とセキュリティ管理を迅速かつ堅牢に構築できるため採用しました。 |
+| **GoRouter** | 認証状態・ゲストモードの切り替えを `refreshListenable` と連動させ、未認証時のルートガードや画面遷移（`/signIn` ⇄ `/main`）を宣言的かつ予測可能に制御するため採用しました。 |
+| **awesome_notifications** | 日時指定のローカル通知予約に加え、Android の正確なアラーム権限確認やアプリバッジ管理まで一元的に扱えるため採用しました。さらに `LocalNotificationScheduler` 抽象を挟むことで、実機依存を切り離したユニットテストを可能にしています。 |
+| **Flutter `gen-l10n` (ARB)** | サードパーティ製 i18n ライブラリに依存せず公式の型安全なコード生成で翻訳キー漏れを防止しつつ、OS 側で参照されるアプリ名（`InfoPlist.strings` / `strings.xml`）まで一貫して日・韓・英対応するため採用しました。 |
+| **Fastlane + GitHub Actions** | 個人開発であっても属人化しない再現可能なリリース体制を構築するため導入しました。iOS の証明書は `match` + 暗号化専用リポジトリで隔離し、テスト実行から各ストアのドラフト提出直前までをワンクリックで安全に実行できます。 |
+
+---
+
 ## 🏛️ アーキテクチャ設計（Feature-First Clean Architecture）
 
 機能単位（`authentication`, `task_management`）でディレクトリを分割し、各機能内部を **Presentation / Application / Domain / Data** の 4層に分離しています。  
