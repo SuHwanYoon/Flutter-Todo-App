@@ -180,6 +180,13 @@ platform :ios do
       else
         UI.important("Could not auto-attach build #{next_build_number} to App Store version #{version_name}; verify in App Store Connect.")
       end
+
+      if ENV["GITHUB_ENV"] && !ENV["GITHUB_ENV"].empty?
+        File.open(ENV["GITHUB_ENV"], "a") do |f|
+          f.puts("SYNCED_VERSION_NAME=#{version_name}")
+          f.puts("SYNCED_BUILD_NUMBER=#{next_build_number}")
+        end
+      end
     ensure
       sh("git", "checkout", "--", project_pbxproj) if File.exist?(project_pbxproj)
     end

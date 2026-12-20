@@ -75,5 +75,12 @@ platform :android do
       skip_upload_screenshots: true,
       skip_upload_changelogs: true
     )
+
+    if ENV["GITHUB_ENV"] && !ENV["GITHUB_ENV"].empty?
+      File.open(ENV["GITHUB_ENV"], "a") do |f|
+        f.puts("SYNCED_VERSION_NAME=#{version_name}")
+        f.puts("SYNCED_BUILD_NUMBER=#{next_version_code}")
+      end
+    end
   end
 end
