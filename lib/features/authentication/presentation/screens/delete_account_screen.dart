@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/l10n/l10n_extensions.dart';
 import 'package:flutter_todo_app/features/authentication/presentation/controllers/auth_controller.dart';
 
 class DeleteAccountScreen extends ConsumerWidget {
@@ -7,10 +8,11 @@ class DeleteAccountScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Delete Account')),
+      appBar: AppBar(title: Text(l10n.deleteAccountTitle)),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -37,7 +39,7 @@ class DeleteAccountScreen extends ConsumerWidget {
               // Title
               Center(
                 child: Text(
-                  'Delete Your Account',
+                  l10n.deleteAccountHeading,
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
@@ -51,19 +53,19 @@ class DeleteAccountScreen extends ConsumerWidget {
               _buildWarningItem(
                 context,
                 Icons.task_alt,
-                'All your tasks will be permanently deleted',
+                l10n.deleteAccountWarningTasks,
               ),
               const SizedBox(height: 12),
               _buildWarningItem(
                 context,
                 Icons.notifications_off,
-                'All scheduled notifications will be cancelled',
+                l10n.deleteAccountWarningNotifications,
               ),
               const SizedBox(height: 12),
               _buildWarningItem(
                 context,
                 Icons.no_accounts,
-                'Your account cannot be recovered',
+                l10n.deleteAccountWarningIrreversible,
               ),
 
               const Spacer(),
@@ -82,9 +84,12 @@ class DeleteAccountScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Text(
-                    'Delete Account',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  child: Text(
+                    l10n.deleteAccountTitle,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -104,7 +109,10 @@ class DeleteAccountScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Text('Cancel', style: TextStyle(fontSize: 18)),
+                  child: Text(
+                    l10n.commonCancel,
+                    style: const TextStyle(fontSize: 18),
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -133,6 +141,7 @@ class DeleteAccountScreen extends ConsumerWidget {
   }
 
   void _showDeleteAccountDialog(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final passwordController = TextEditingController();
     String? errorMessage;
     bool isLoading = false;
@@ -143,21 +152,19 @@ class DeleteAccountScreen extends ConsumerWidget {
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Enter Password'),
+          title: Text(l10n.enterPasswordTitle),
           icon: const Icon(Icons.lock, color: Colors.red),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Please enter your password to confirm account deletion.',
-              ),
+              Text(l10n.enterPasswordBody),
               const SizedBox(height: 16),
               TextField(
                 controller: passwordController,
                 obscureText: obscurePassword,
                 enabled: !isLoading,
                 decoration: InputDecoration(
-                  labelText: 'Password',
+                  labelText: l10n.passwordLabel,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -204,7 +211,7 @@ class DeleteAccountScreen extends ConsumerWidget {
               onPressed: isLoading
                   ? null
                   : () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel'),
+              child: Text(l10n.commonCancel),
             ),
             TextButton(
               onPressed: isLoading
@@ -213,7 +220,7 @@ class DeleteAccountScreen extends ConsumerWidget {
                       final password = passwordController.text.trim();
                       if (password.isEmpty) {
                         setDialogState(() {
-                          errorMessage = 'Please enter your password';
+                          errorMessage = l10n.enterYourPasswordError;
                         });
                         return;
                       }
@@ -241,10 +248,9 @@ class DeleteAccountScreen extends ConsumerWidget {
                         String newErrorMessage;
                         if (error.contains('wrong-password') ||
                             error.contains('invalid-credential')) {
-                          newErrorMessage =
-                              'Incorrect password. Please try again.';
+                          newErrorMessage = l10n.incorrectPasswordError;
                         } else {
-                          newErrorMessage = 'Error: $error';
+                          newErrorMessage = l10n.commonError(error);
                         }
                         setDialogState(() {
                           isLoading = false;
@@ -253,7 +259,10 @@ class DeleteAccountScreen extends ConsumerWidget {
                       }
                       // 성공 시 authStateChange로 인해 자동으로 로그인 화면으로 이동
                     },
-              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+              child: Text(
+                l10n.commonDelete,
+                style: const TextStyle(color: Colors.red),
+              ),
             ),
           ],
         ),

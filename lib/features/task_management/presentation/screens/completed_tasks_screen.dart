@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/l10n/l10n_extensions.dart';
 import 'package:flutter_todo_app/core/widgets/async_value_ui.dart';
 import 'package:flutter_todo_app/core/widgets/async_value_widget.dart';
 import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
@@ -41,9 +42,11 @@ class CompletedTasksScreen extends ConsumerWidget {
       });
     }
 
+    final l10n = context.l10n;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Complete Tasks'),
+        title: Text(l10n.completedTasksTitle),
       ),
       // 작업 목록을 표시하는 본문입니다.
       // AsyncValue를 사용하여 비동기적으로 작업 목록을 로드하고 상태에 따라 UI를 업데이트합니다.
@@ -56,7 +59,7 @@ class CompletedTasksScreen extends ConsumerWidget {
             // 작업 목록이 비어있으면 'No tasks' 메시지를 표시합니다.
             // 그렇지 않으면 ListView.separated를 사용하여 작업 목록을 표시합니다.
             return tasks.isEmpty
-                ? const Center(child: Text('No tasks'))
+                ? Center(child: Text(l10n.noTasks))
                 : ListView.separated(
                     itemBuilder: (context, index) {
                       final task = tasks[index];

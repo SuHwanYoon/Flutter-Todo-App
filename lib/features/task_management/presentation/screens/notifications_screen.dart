@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/l10n/l10n_extensions.dart';
 import 'package:flutter_todo_app/core/theme/priority_colors.dart';
 import 'package:flutter_todo_app/core/widgets/async_value_widget.dart';
 import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
@@ -36,6 +37,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     required String userId,
     required TaskNotification notification,
   }) async {
+    final l10n = context.l10n;
     await ref.read(taskControllerProvider.notifier).deleteNotification(
           userId: userId,
           notification: notification,
@@ -45,7 +47,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(content: Text('Notification deleted')),
+          SnackBar(content: Text(l10n.notificationDeleted)),
         );
     }
   }
@@ -54,11 +56,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     required String userId,
     required List<TaskNotification> notifications,
   }) async {
+    final l10n = context.l10n;
     if (notifications.isEmpty) {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(content: Text('No notifications to delete')),
+          SnackBar(content: Text(l10n.noNotificationsToDelete)),
         );
       return;
     }
@@ -66,20 +69,19 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete All Notifications'),
+        title: Text(l10n.deleteAllNotificationsTooltip),
         content: Text(
-          'Delete all ${notifications.length} notifications?\n'
-          'This will also cancel upcoming scheduled alerts and clear the app badge.',
+          l10n.deleteAllNotificationsConfirm(notifications.length),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Delete All'),
+            child: Text(l10n.deleteAll),
           ),
         ],
       ),
@@ -96,7 +98,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         ..clearSnackBars()
         ..showSnackBar(
           SnackBar(
-            content: Text('Deleted all ${notifications.length} notifications'),
+            content: Text(
+              l10n.deletedAllNotificationsCount(notifications.length),
+            ),
           ),
         );
     }
@@ -107,10 +111,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     required TaskNotification notification,
     required Task? task,
   }) {
+    final l10n = context.l10n;
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(task?.title ?? 'Task Not Found'),
+        title: Text(task?.title ?? l10n.taskNotFoundTitle),
         icon: Icon(
           task != null ? Icons.task_alt : Icons.warning_amber_rounded,
           color: task != null ? PriorityColors.getColor(task.priority) : Colors.grey,
@@ -124,18 +129,26 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 Text(task.description),
                 const SizedBox(height: 12),
               ],
-              Text('Priority: ${task.priority}'),
+              Text(
+                l10n.priorityValue(localizedPriorityLabel(l10n, task.priority)),
+              ),
               const SizedBox(height: 4),
-              Text('Status: ${task.isCompleted ? 'Completed' : 'Incomplete'}'),
+              Text(
+                l10n.statusValue(
+                  task.isCompleted
+                      ? l10n.statusCompleted
+                      : l10n.statusIncomplete,
+                ),
+              ),
               const SizedBox(height: 4),
             ] else ...[
-              const Text(
-                'The task associated with this notification was deleted.',
-              ),
+              Text(l10n.associatedTaskDeletedBody),
               const SizedBox(height: 8),
             ],
             Text(
-              'Alert Time: ${_dateTimeFormatter.format(notification.notificationTime)}',
+              l10n.alertTimeValue(
+                _dateTimeFormatter.format(notification.notificationTime),
+              ),
             ),
           ],
         ),
@@ -153,7 +166,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 navigator.pop();
               },
               child: Text(
-                task.isCompleted ? 'Mark Incomplete' : 'Mark Complete',
+                task.isCompleted ? l10n.markIncomplete : l10n.markComplete,
               ),
             ),
           TextButton(
@@ -166,11 +179,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               );
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Delete'),
+            child: Text(l10n.commonDelete),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Close'),
+            child: Text(l10n.commonClose),
           ),
         ],
       ),
@@ -179,12 +192,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final userId = ref.watch(activeUserIdProvider);
 
     if (userId == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Notifications')),
-        body: const Center(child: Text('Please sign in to view notifications')),
+        appBar: AppBar(title: Text(l10n.notificationsTitle)),
+        body: Center(child: Text(l10n.signInToViewNotifications)),
       );
     }
 
@@ -196,11 +210,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(l10n.notificationsTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.delete_sweep_outlined),
-            tooltip: 'Delete All Notifications',
+            tooltip: l10n.deleteAllNotificationsTooltip,
             onPressed: () => _confirmDeleteAll(
               userId: userId,
               notifications:
@@ -214,19 +228,19 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           value: notificationsAsync,
           data: (notifications) {
             if (notifications.isEmpty) {
-              return const Center(
+              return Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.notifications_none,
                       size: 56,
                       color: Colors.grey,
                     ),
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
                     Text(
-                      'No notifications',
-                      style: TextStyle(fontSize: 16, color: Colors.grey),
+                      l10n.noNotifications,
+                      style: const TextStyle(fontSize: 16, color: Colors.grey),
                     ),
                   ],
                 ),
@@ -252,7 +266,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               children: [
                 if (pastNotifications.isNotEmpty) ...[
                   _SectionHeader(
-                    title: 'Past (${pastNotifications.length})',
+                    title: l10n.pastSection(pastNotifications.length),
                   ),
                   ...pastNotifications.map(
                     (notification) => _NotificationTile(
@@ -274,7 +288,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 ],
                 if (upcomingNotifications.isNotEmpty) ...[
                   _SectionHeader(
-                    title: 'Upcoming (${upcomingNotifications.length})',
+                    title: l10n.upcomingSection(upcomingNotifications.length),
                   ),
                   ...upcomingNotifications.map(
                     (notification) => _NotificationTile(
@@ -343,6 +357,7 @@ class _NotificationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     final isCompleted = task?.isCompleted ?? false;
 
@@ -368,7 +383,7 @@ class _NotificationTile extends StatelessWidget {
           ),
         ),
         title: Text(
-          task?.title ?? 'Task not found',
+          task?.title ?? l10n.taskNotFoundSubtitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
@@ -379,12 +394,12 @@ class _NotificationTile extends StatelessWidget {
         ),
         subtitle: Text(
           '${dateFormatter.format(notification.notificationTime)}'
-          '${task != null ? ' · ${task!.priority}' : ''}',
+          '${task != null ? ' · ${localizedPriorityLabel(l10n, task!.priority)}' : ''}',
           style: TextStyle(color: colorScheme.onSurfaceVariant),
         ),
         trailing: IconButton(
           icon: Icon(Icons.delete_outline, color: colorScheme.error),
-          tooltip: 'Delete notification',
+          tooltip: l10n.deleteNotificationTooltip,
           onPressed: onDelete,
         ),
         onTap: onTap,

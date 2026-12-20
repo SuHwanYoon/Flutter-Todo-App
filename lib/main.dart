@@ -3,6 +3,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/l10n/app_localizations.dart';
+import 'package:flutter_todo_app/core/l10n/l10n_extensions.dart';
+import 'package:flutter_todo_app/core/l10n/locale_provider.dart';
 import 'package:flutter_todo_app/core/notifications/notification_helper.dart';
 import 'package:flutter_todo_app/core/router/routes.dart';
 import 'package:flutter_todo_app/core/theme/theme_provider.dart';
@@ -39,6 +42,7 @@ void main() async {
   }
 
   final initialGuestMode = prefs.getBool(isGuestModeKey) ?? false;
+  final initialLocaleCode = prefs.getString(appLocaleKey);
 
   // Awesome Notifications 초기화
   try {
@@ -64,6 +68,7 @@ void main() async {
     ProviderScope(
       overrides: [
         initialGuestModeProvider.overrideWithValue(initialGuestMode),
+        initialLocaleCodeProvider.overrideWithValue(initialLocaleCode),
       ],
       child: const MyApp(),
     ),
@@ -100,16 +105,23 @@ class _MyAppState extends ConsumerState<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    // 현재 테마 모드 가져오기
+    // 현재 테마 모드 및 언어 설정 가져오기
     final themeMode = ref.watch(appThemeModeProvider);
+    final appLocale = ref.watch(appLocaleProvider);
 
     // MaterialApp.router는 GoRouter와 같은 라우팅 패키지를 사용할 때 쓰는 위젯입니다.
     return MaterialApp.router(
       // 라우팅 설정을 지정합니다.
       routerConfig: ref.watch(goRouterProvider),
 
+      // 다국어 설정 (null이면 시스템 언어 자동 감지, 미지원 언어는 영어 폴백)
+      locale: appLocale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localeListResolutionCallback: resolveAppLocaleFromList,
+
       // 앱의 제목을 설정합니다. (예: 앱 전환기에서 보임)
-      title: 'Todo App',
+      onGenerateTitle: (context) => context.l10n.appTitle,
 
       // 디버그 모드일 때 화면 오른쪽 위에 표시되는 'DEBUG' 배너를 숨깁니다.
       debugShowCheckedModeBanner: false,

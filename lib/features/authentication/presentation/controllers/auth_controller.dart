@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter_todo_app/core/l10n/app_localizations.dart';
+import 'package:flutter_todo_app/core/l10n/locale_provider.dart';
 import 'package:flutter_todo_app/features/authentication/application/auth_providers.dart';
 import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
 import 'package:flutter_todo_app/features/authentication/domain/entities/auth_constants.dart';
@@ -116,13 +118,17 @@ class AuthController extends AsyncNotifier<void> {
       userId: userId,
     );
 
+    final l10n = lookupAppLocalizations(
+      resolveEffectiveLocale(overrideLocale: ref.read(appLocaleProvider)),
+    );
     final now = DateTime.now();
     for (final notification in notifications) {
       if (notification.notificationTime.isAfter(now)) {
         await scheduler.scheduleNotification(
           id: notification.taskId.hashCode,
-          title: 'Task Reminder',
+          title: l10n.notificationReminderTitle,
           scheduledTime: notification.notificationTime,
+          body: l10n.notificationReminderBody,
           payload: notification.taskId,
         );
       }

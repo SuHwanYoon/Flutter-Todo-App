@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/l10n/l10n_extensions.dart';
 import 'package:flutter_todo_app/core/theme/app_styles.dart';
 
 // 검증 메시지들을 중앙에서 관리
@@ -39,7 +40,7 @@ extension AsyncValueUi on AsyncValue {
               children: [
                 ElevatedButton(
                   onPressed: () => Navigator.pop(context),
-                  child: Text('Close', style: Appstyles.normalTextStyle),
+                  child: Text(context.l10n.commonClose, style: Appstyles.normalTextStyle),
                 ),
               ],
             ),

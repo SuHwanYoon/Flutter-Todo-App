@@ -1,0 +1,271 @@
+{
+  "@@locale": "en",
+  "appTitle": "Everyone's Todo",
+  "commonCancel": "Cancel",
+  "commonClose": "Close",
+  "commonDelete": "Delete",
+  "commonUpdate": "Update",
+  "commonError": "Error: {error}",
+  "@commonError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+
+  "validationRequiredField": "Please fill in all fields",
+  "validationInvalidEmail": "Please enter a valid email address",
+  "validationWeakPassword": "Password must be at least 6 characters",
+
+  "taskAddedSuccess": "Task added successfully.",
+  "taskUpdatedSuccess": "Task updated successfully.",
+  "taskDeletedSuccess": "Task deleted successfully.",
+
+  "navHome": "Home",
+  "navIncomplete": "Incomplete",
+  "navAdd": "Add",
+  "navCompleted": "Completed",
+  "navAccount": "Account",
+
+  "signInTitle": "Sign In to your account! 🔐",
+  "emailHint": "Enter your email",
+  "passwordHint": "Enter password",
+  "signInButton": "Sign In 🔓",
+  "orDivider": "OR",
+  "continueAsGuest": "Continue as Guest",
+  "dontHaveAccount": "Don't have an account?",
+  "registerLink": " Register👤",
+
+  "createAccountTitle": "Create your account! 👤",
+  "signUpButton": "Sign Up 👤",
+  "alreadyHaveAccount": "Already have an account?",
+  "signInLink": " Sign In🔓",
+
+  "myAccountTitle": "My Account",
+  "accountInformation": "Account Information",
+  "guestModeLabel": "Guest Mode",
+  "guestLocalOnlyNotice": "Data is stored locally on this device only.",
+  "guestExitDialogTitle": "Return to the sign-in screen?",
+  "guestExitDialogBody": "Your local guest tasks will remain saved on this device.",
+  "signOutConfirmTitle": "Are you sure you want to sign out?",
+  "signInAction": "Sign In",
+  "signOutAction": "Sign Out",
+  "signInOrRegister": "Sign In / Register",
+  "notAvailable": "N/A",
+
+  "settingsTitle": "Settings",
+  "settingsSectionAppearance": "Appearance",
+  "settingsDarkMode": "Dark Mode",
+  "settingsDarkThemeEnabled": "Dark theme enabled",
+  "settingsLightThemeEnabled": "Light theme enabled",
+  "settingsLanguage": "Language",
+  "languageSystem": "System Default",
+  "languageEnglish": "English",
+  "languageKorean": "한국어",
+  "languageJapanese": "日本語",
+
+  "settingsSectionAccount": "Account",
+  "deleteGuestDataTitle": "Delete Guest Data",
+  "deleteGuestDataSubtitle": "Clear all local tasks and notifications",
+  "deleteGuestDataDialogTitle": "Delete Guest Data?",
+  "deleteGuestDataDialogBody": "All locally saved tasks and reminders on this device will be permanently deleted.",
+  "guestDataDeletedSuccess": "All local guest data has been deleted.",
+  "deleteAccountTitle": "Delete Account",
+  "deleteAccountSubtitle": "Permanently delete your account",
+
+  "settingsSectionSupport": "Support",
+  "contactUsTitle": "Contact Us",
+  "contactUsSubtitle": "Get help or send feedback",
+  "privacyPolicyTitle": "Privacy Policy",
+  "privacyPolicySubtitle": "Read our privacy policy",
+  "settingsSectionDeveloper": "Developer",
+  "developerEmailTitle": "Developer Email",
+
+  "deleteAccountHeading": "Delete Your Account",
+  "deleteAccountWarningTasks": "All your tasks will be permanently deleted",
+  "deleteAccountWarningNotifications": "All scheduled notifications will be cancelled",
+  "deleteAccountWarningIrreversible": "Your account cannot be recovered",
+  "enterPasswordTitle": "Enter Password",
+  "enterPasswordBody": "Please enter your password to confirm account deletion.",
+  "passwordLabel": "Password",
+  "enterYourPasswordError": "Please enter your password",
+  "incorrectPasswordError": "Incorrect password. Please try again.",
+
+  "myTasksTitle": "My Tasks",
+  "incompleteTasksTitle": "Incomplete Tasks",
+  "completedTasksTitle": "Complete Tasks",
+  "addTaskTitle": "Add Task",
+  "noTasks": "No tasks",
+
+  "notificationsTooltip": "Notifications",
+  "manageAllTasksTooltip": "Manage all tasks",
+  "sortTasksTooltip": "Sort tasks",
+  "completeAll": "Complete All",
+  "incompleteAll": "Incomplete All",
+  "deleteAll": "Delete All",
+
+  "sortDateNewest": "Newest First",
+  "sortDateOldest": "Oldest First",
+  "sortPriorityHigh": "Priority (High to Low)",
+  "sortCompletedFirst": "Completed First",
+  "sortIncompleteFirst": "Incomplete First",
+  "sortNotificationTime": "Notification Time",
+
+  "noTasksToComplete": "No tasks to complete",
+  "completeAllConfirm": "Mark all {count} tasks as complete?",
+  "@completeAllConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "completeAction": "Complete",
+  "completedTasksCount": "Completed {count} tasks",
+  "@completedTasksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "noTasksToIncomplete": "No tasks to mark as incomplete",
+  "incompleteAllConfirm": "Mark all {count} tasks as incomplete?",
+  "@incompleteAllConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "incompleteAction": "Incomplete",
+  "markedIncompleteCount": "Marked {count} tasks as incomplete",
+  "@markedIncompleteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "noTasksToDelete": "No tasks to delete",
+  "deleteAllTasksConfirm": "Delete all {count} tasks?\nThis action cannot be undone.",
+  "@deleteAllTasksConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deletedTasksCount": "Deleted {count} tasks",
+  "@deletedTasksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "taskTitleLabel": "Task Title",
+  "taskTitleHint": "Enter task title",
+  "taskDescriptionLabel": "Task Description",
+  "taskDescriptionHint": "Enter task description",
+  "priorityLabel": "Priority",
+  "priorityLow": "Low",
+  "priorityMedium": "Medium",
+  "priorityHigh": "High",
+  "notificationLabel": "Notification",
+  "selectNotificationTime": "Select notification time",
+  "closeKeyboardTooltip": "Close keyboard",
+
+  "notificationPermissionTitle": "Notification Permission",
+  "notificationPermissionBody": "Notification permission is required to schedule task reminders.\nPlease enable notifications in Settings.",
+  "goToSettings": "Go to Settings",
+  "exactAlarmPermissionTitle": "Exact Alarm Permission",
+  "exactAlarmPermissionBody": "To schedule notifications at a precise time, please grant the \"Alarms & reminders\" permission for this app in your settings.",
+
+  "deleteTaskTitle": "Delete Task",
+  "deleteTaskConfirm": "Are you sure you want to delete this task?",
+  "updateTaskTitle": "Update Task",
+  "titleLabel": "Title",
+  "descriptionLabel": "Description",
+  "notificationDialogTitle": "Notification",
+  "editTime": "Edit Time",
+  "removeNotification": "Remove Notification",
+
+  "notificationsTitle": "Notifications",
+  "signInToViewNotifications": "Please sign in to view notifications",
+  "deleteAllNotificationsTooltip": "Delete All Notifications",
+  "noNotifications": "No notifications",
+  "noNotificationsToDelete": "No notifications to delete",
+  "notificationDeleted": "Notification deleted",
+  "deleteAllNotificationsConfirm": "Delete all {count} notifications?\nThis will also cancel upcoming scheduled alerts and clear the app badge.",
+  "@deleteAllNotificationsConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deletedAllNotificationsCount": "Deleted all {count} notifications",
+  "@deletedAllNotificationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pastSection": "Past ({count})",
+  "@pastSection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "upcomingSection": "Upcoming ({count})",
+  "@upcomingSection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskNotFoundTitle": "Task Not Found",
+  "taskNotFoundSubtitle": "Task not found",
+  "associatedTaskDeletedBody": "The task associated with this notification was deleted.",
+  "priorityValue": "Priority: {priority}",
+  "@priorityValue": {
+    "placeholders": {
+      "priority": {
+        "type": "String"
+      }
+    }
+  },
+  "statusValue": "Status: {status}",
+  "@statusValue": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "statusCompleted": "Completed",
+  "statusIncomplete": "Incomplete",
+  "alertTimeValue": "Alert Time: {time}",
+  "@alertTimeValue": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "markIncomplete": "Mark Incomplete",
+  "markComplete": "Mark Complete",
+  "deleteNotificationTooltip": "Delete notification",
+
+  "notificationReminderTitle": "Task Reminder",
+  "notificationReminderBody": "Don't forget!"
+}

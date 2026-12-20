@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/l10n/l10n_extensions.dart';
 import 'package:flutter_todo_app/core/theme/app_styles.dart';
 import 'package:flutter_todo_app/core/theme/priority_colors.dart';
 import 'package:flutter_todo_app/core/utils/size_config.dart';
-import 'package:flutter_todo_app/core/widgets/async_value_ui.dart';
 import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
 import 'package:flutter_todo_app/features/task_management/application/task_providers.dart';
 import 'package:flutter_todo_app/features/task_management/domain/entities/task.dart';
@@ -50,51 +50,39 @@ class _TaskItemState extends ConsumerState<TaskItem> {
   // 이함수는 widget.task.id를 사용하여 특정 작업을 삭제합니다.
   // 삭제 전에 사용자에게 확인을 요청하는 다이얼로그를 표시합니다.
   void _deleteTask(String taskId) {
-    // 다이얼로그를 띄우기 전에 필요한 값을 ref.read로 미리 읽어옵니다.
-    // ref.watch를 사용하면 위젯이 재빌드되어 context가 무효화될 수 있습니다.
+    final l10n = context.l10n;
     final userId = ref.read(activeUserIdProvider);
-    // showDialog를 사용하여 삭제 확인 다이얼로그를 표시합니다.
-    // showDialog의 구성요소는
-    // context, builder, AlertDialog, title, icon, content, actions 등이 있습니다.
-    // context는 현재 위젯 트리에서의 위치를 나타내며,
-    // builder는 다이얼로그의 내용을 정의하는 함수입니다.
-    // AlertDialog는 제목, 아이콘, 내용, 작업 버튼 등을 포함하는 다이얼로그 위젯입니다.
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Task'),
+        title: Text(l10n.deleteTaskTitle),
         icon: const Icon(Icons.warning, color: Colors.red),
-        content: const Text('Are you sure you want to delete this task?'),
+        content: Text(l10n.deleteTaskConfirm),
         actions: [
           TextButton(
-            // Navigator는 현재 위젯 트리에서의 위치를 나타내며,
-            // pop 메서드는 현재 화면을 닫고 이전 화면으로 돌아갑니다.
-            onPressed: () => Navigator.of(context).pop(), // 다이얼로그 닫기
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () async {
-              // 비동기작업이 진행되는 동안 사용자가 다른 화면으로 이동하거나 현재 위젯이 화면에서 사라질수 있음
-              // 그렇게 되면 해당위젯이 가지고 있던 buildContext는 유효하지 않게됨
-              // 1. async gap 전에 필요한 값들을 미리 변수에 저장합니다.
               final navigator = Navigator.of(context);
               if (userId == null) {
                 navigator.pop();
                 return;
               }
-              // Task 및 연관 알림 삭제
               await ref
                   .read(taskControllerProvider.notifier)
                   .deleteTask(userId: userId, taskId: taskId);
-              // MainScreen에서 SnackBar를 표시하도록 요청합니다.
               mainScreenKey.currentState?.showSnackBar(
-                ValidationMessages.taskDeleted,
+                l10n.taskDeletedSuccess,
                 backgroundColor: Colors.red,
               );
-              // 3. 저장해둔 navigator를 사용하여 다이얼로그 닫기
               navigator.pop();
             },
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text(
+              l10n.commonDelete,
+              style: const TextStyle(color: Colors.red),
+            ),
           ),
         ],
       ),
@@ -103,8 +91,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
 
   // 수정액션에 들어갈 함수를 정의
   void _updateTask() {
-    // TextEditingController를 사용하여 텍스트 필드의 초기값을 설정하고,
-    // 사용자가 입력한 값을 읽어올 수 있습니다.
+    final l10n = context.l10n;
     TextEditingController titleController = TextEditingController(
       text: widget.task.title,
     );
@@ -115,30 +102,28 @@ class _TaskItemState extends ConsumerState<TaskItem> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Update Task'),
+        title: Text(l10n.updateTaskTitle),
         icon: const Icon(Icons.edit, color: Colors.blue),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: titleController,
-              decoration: const InputDecoration(labelText: 'Title'),
+              decoration: InputDecoration(labelText: l10n.titleLabel),
             ),
             TextField(
               controller: descriptionController,
-              decoration: const InputDecoration(labelText: 'Description'),
+              decoration: InputDecoration(labelText: l10n.descriptionLabel),
             ),
           ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(), // 다이얼로그 닫기
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () async {
-              // 1. async gap 전에 Navigator를 변수에 저장
-              // ref.watch 대신 ref.read를 사용하여 context 문제를 방지합니다.
               final navigator = Navigator.of(context);
               final userId = ref.read(activeUserIdProvider);
               if (userId == null) {
@@ -155,7 +140,6 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                 isCompleted: widget.task.isCompleted,
               );
 
-              // 2. 비동기 작업 수행 (여기서는 수정)
               await ref
                   .read(taskControllerProvider.notifier)
                   .updateTask(
@@ -163,15 +147,16 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                     taskId: widget.task.id,
                     task: updatedTask,
                   );
-              // MainScreen에서 SnackBar를 표시하도록 요청합니다.
               mainScreenKey.currentState?.showSnackBar(
-                ValidationMessages.taskUpdated,
+                l10n.taskUpdatedSuccess,
                 backgroundColor: Colors.blue,
               );
-              // 3. 저장해둔 navigator를 사용하여 다이얼로그 닫기
               navigator.pop();
             },
-            child: const Text('Update', style: TextStyle(color: Colors.blue)),
+            child: Text(
+              l10n.commonUpdate,
+              style: const TextStyle(color: Colors.blue),
+            ),
           ),
         ],
       ),
@@ -180,33 +165,35 @@ class _TaskItemState extends ConsumerState<TaskItem> {
 
   // 알림 옵션 다이얼로그 표시
   void _showNotificationOptionsDialog(TaskNotification notification) {
+    final l10n = context.l10n;
+    final currentLocale =
+        Localizations.maybeLocaleOf(context) ?? const Locale('en');
     final userId = ref.read(activeUserIdProvider);
 
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Notification'),
+        title: Text(l10n.notificationDialogTitle),
         icon: const Icon(Icons.notifications, color: Colors.orange),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
               leading: const Icon(Icons.edit, color: Colors.blue),
-              title: const Text('Edit Time'),
+              title: Text(l10n.editTime),
               subtitle: Text(
                 formatNotificationDateTime(notification.notificationTime),
                 style: TextStyle(color: Colors.grey[600], fontSize: 12),
               ),
               onTap: () {
                 Navigator.of(dialogContext).pop();
-                // 시간 선택기 열기
                 picker.DatePicker.showDateTimePicker(
                   context,
                   showTitleActions: true,
                   minTime: DateTime.now(),
                   maxTime: DateTime.now().add(const Duration(days: 365)),
                   currentTime: notification.notificationTime,
-                  locale: picker.LocaleType.ko,
+                  locale: datePickerLocaleFor(currentLocale),
                   onConfirm: (newTime) async {
                     if (userId == null) return;
 
@@ -217,6 +204,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                           notification: notification,
                           taskTitle: widget.task.title,
                           newTime: newTime,
+                          reminderBody: l10n.notificationReminderBody,
                         );
                   },
                 );
@@ -225,7 +213,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
             const Divider(),
             ListTile(
               leading: const Icon(Icons.delete, color: Colors.red),
-              title: const Text('Remove Notification'),
+              title: Text(l10n.removeNotification),
               onTap: () async {
                 Navigator.of(dialogContext).pop();
 
@@ -244,7 +232,7 @@ class _TaskItemState extends ConsumerState<TaskItem> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
         ],
       ),
@@ -317,7 +305,10 @@ class _TaskItemState extends ConsumerState<TaskItem> {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            widget.task.priority.toUpperCase(),
+                            localizedPriorityLabel(
+                              context.l10n,
+                              widget.task.priority,
+                            ),
                             style: Appstyles.normalTextStyle.copyWith(
                               color: Colors.white,
                             ),

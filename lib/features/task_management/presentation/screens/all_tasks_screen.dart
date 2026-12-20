@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/l10n/l10n_extensions.dart';
 import 'package:flutter_todo_app/core/widgets/async_value_ui.dart';
 import 'package:flutter_todo_app/core/widgets/async_value_widget.dart';
 import 'package:flutter_todo_app/features/authentication/application/guest_session_provider.dart';
@@ -61,12 +62,14 @@ class AllTasksScreen extends ConsumerWidget {
       });
     }
 
+    final l10n = context.l10n;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Tasks'),
+        title: Text(l10n.myTasksTitle),
         actions: [
           IconButton(
-            tooltip: 'Notifications',
+            tooltip: l10n.notificationsTooltip,
             icon: Badge.count(
               count: pastNotificationCount,
               isLabelVisible: pastNotificationCount > 0,
@@ -84,7 +87,7 @@ class AllTasksScreen extends ConsumerWidget {
           // 전체 작업 관리 메뉴
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert),
-            tooltip: 'Manage all tasks',
+            tooltip: l10n.manageAllTasksTooltip,
             onSelected: (value) async {
               if (userId == null) return;
 
@@ -104,33 +107,33 @@ class AllTasksScreen extends ConsumerWidget {
               }
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'complete_all',
                 child: Row(
                   children: [
-                    Icon(Icons.check_circle_outline, size: 20),
-                    SizedBox(width: 12),
-                    Text('Complete All'),
+                    const Icon(Icons.check_circle_outline, size: 20),
+                    const SizedBox(width: 12),
+                    Text(l10n.completeAll),
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'incomplete_all',
                 child: Row(
                   children: [
-                    Icon(Icons.radio_button_unchecked, size: 20),
-                    SizedBox(width: 12),
-                    Text('Incomplete All'),
+                    const Icon(Icons.radio_button_unchecked, size: 20),
+                    const SizedBox(width: 12),
+                    Text(l10n.incompleteAll),
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'delete_all',
                 child: Row(
                   children: [
-                    Icon(Icons.delete_outline, color: Colors.red, size: 20),
-                    SizedBox(width: 12),
-                    Text('Delete All', style: TextStyle(color: Colors.red)),
+                    const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                    const SizedBox(width: 12),
+                    Text(l10n.deleteAll, style: const TextStyle(color: Colors.red)),
                   ],
                 ),
               ),
@@ -148,7 +151,7 @@ class AllTasksScreen extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   PopupMenuButton<TaskSortOption>(
-                    tooltip: 'Sort tasks',
+                    tooltip: l10n.sortTasksTooltip,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
@@ -161,7 +164,7 @@ class AllTasksScreen extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            sortOption.displayName,
+                            sortOption.localizedName(l10n),
                             style: TextStyle(
                               fontSize: 13,
                               color: Theme.of(context).colorScheme.onSurface,
@@ -197,7 +200,7 @@ class AllTasksScreen extends ConsumerWidget {
                             ),
                             const SizedBox(width: 12),
                             Text(
-                              option.displayName,
+                              option.localizedName(l10n),
                               style: TextStyle(
                                 color: isSelected
                                     ? Theme.of(context).colorScheme.primary
@@ -227,7 +230,7 @@ class AllTasksScreen extends ConsumerWidget {
                 value: taskAsyncValue,
                 data: (tasks) {
                   if (tasks.isEmpty) {
-                    return const Center(child: Text('No tasks'));
+                    return Center(child: Text(l10n.noTasks));
                   }
 
                   // 정렬된 Task 목록 생성
@@ -333,12 +336,13 @@ class AllTasksScreen extends ConsumerWidget {
     String userId,
     AsyncValue<List<Task>> taskAsyncValue,
   ) async {
+    final l10n = context.l10n;
     final tasksToComplete =
         taskAsyncValue.value?.where((task) => !task.isCompleted).toList() ?? [];
 
     if (tasksToComplete.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No tasks to complete')),
+        SnackBar(content: Text(l10n.noTasksToComplete)),
       );
       return;
     }
@@ -346,16 +350,16 @@ class AllTasksScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Complete All'),
-        content: Text('Mark all ${tasksToComplete.length} tasks as complete?'),
+        title: Text(l10n.completeAll),
+        content: Text(l10n.completeAllConfirm(tasksToComplete.length)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Complete'),
+            child: Text(l10n.completeAction),
           ),
         ],
       ),
@@ -371,7 +375,7 @@ class AllTasksScreen extends ConsumerWidget {
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Completed ${tasksToComplete.length} tasks')),
+          SnackBar(content: Text(l10n.completedTasksCount(tasksToComplete.length))),
         );
       }
     }
@@ -384,12 +388,13 @@ class AllTasksScreen extends ConsumerWidget {
     String userId,
     AsyncValue<List<Task>> taskAsyncValue,
   ) async {
+    final l10n = context.l10n;
     final tasksToIncomplete =
         taskAsyncValue.value?.where((task) => task.isCompleted).toList() ?? [];
 
     if (tasksToIncomplete.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No tasks to mark as incomplete')),
+        SnackBar(content: Text(l10n.noTasksToIncomplete)),
       );
       return;
     }
@@ -397,16 +402,16 @@ class AllTasksScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Incomplete All'),
-        content: Text('Mark all ${tasksToIncomplete.length} tasks as incomplete?'),
+        title: Text(l10n.incompleteAll),
+        content: Text(l10n.incompleteAllConfirm(tasksToIncomplete.length)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Incomplete'),
+            child: Text(l10n.incompleteAction),
           ),
         ],
       ),
@@ -422,7 +427,7 @@ class AllTasksScreen extends ConsumerWidget {
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Marked ${tasksToIncomplete.length} tasks as incomplete')),
+          SnackBar(content: Text(l10n.markedIncompleteCount(tasksToIncomplete.length))),
         );
       }
     }
@@ -435,10 +440,11 @@ class AllTasksScreen extends ConsumerWidget {
     String userId,
     AsyncValue<List<Task>> taskAsyncValue,
   ) async {
+    final l10n = context.l10n;
     final tasks = taskAsyncValue.value ?? [];
     if (tasks.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No tasks to delete')),
+        SnackBar(content: Text(l10n.noTasksToDelete)),
       );
       return;
     }
@@ -446,19 +452,17 @@ class AllTasksScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete All'),
-        content: Text(
-          'Delete all ${tasks.length} tasks?\nThis action cannot be undone.',
-        ),
+        title: Text(l10n.deleteAll),
+        content: Text(l10n.deleteAllTasksConfirm(tasks.length)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Delete'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -474,7 +478,7 @@ class AllTasksScreen extends ConsumerWidget {
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Deleted ${tasks.length} tasks')),
+          SnackBar(content: Text(l10n.deletedTasksCount(tasks.length))),
         );
       }
     }

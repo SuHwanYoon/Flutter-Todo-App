@@ -19,6 +19,7 @@ class TaskController extends _$TaskController {
     required String userId,
     required Task task,
     DateTime? notificationTime,
+    String reminderBody = "Don't forget!",
   }) async {
     state = const AsyncLoading();
     final result = await AsyncValue.guard(
@@ -26,6 +27,7 @@ class TaskController extends _$TaskController {
             userId: userId,
             task: task,
             notificationTime: notificationTime,
+            reminderBody: reminderBody,
           ),
     );
     state = result.hasValue ? const AsyncData(null) : result;
@@ -108,6 +110,7 @@ class TaskController extends _$TaskController {
     required TaskNotification notification,
     required String taskTitle,
     required DateTime newTime,
+    String reminderBody = "Don't forget!",
   }) async {
     await AsyncValue.guard(
       () => ref.read(taskUseCasesProvider).updateTaskReminder(
@@ -115,6 +118,7 @@ class TaskController extends _$TaskController {
             notification: notification,
             taskTitle: taskTitle,
             newTime: newTime,
+            reminderBody: reminderBody,
           ),
     );
     state = const AsyncData(null);

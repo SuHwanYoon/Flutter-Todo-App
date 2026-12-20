@@ -19,7 +19,7 @@
 
 
     <application
-        android:label="모두의 할일"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

@@ -1,6 +1,7 @@
 // Flutter의 Material Design 위젯과 Riverpod 상태 관리를 위해 필요한 패키지들을 가져옵니다.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/core/l10n/l10n_extensions.dart';
 import 'package:flutter_todo_app/core/router/routes.dart';
 import 'package:flutter_todo_app/core/theme/app_styles.dart';
 import 'package:flutter_todo_app/core/utils/size_config.dart';
@@ -42,9 +43,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     // 이메일 또는 비밀번호가 비어있는 경우, 필드에 에러 메시지를 표시합니다.
     if (email.isEmpty || password.isEmpty) {
       setState(() {
-        _emailError = email.isEmpty ? ValidationMessages.requiredField : null;
+        _emailError = email.isEmpty ? context.l10n.validationRequiredField : null;
         _passwordError = password.isEmpty
-            ? ValidationMessages.requiredField
+            ? context.l10n.validationRequiredField
             : null;
       });
     } else {
@@ -134,14 +135,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 children: [
                   // 화면 상단의 제목 텍스트입니다.
                   Text(
-                    'Create your account! 👤',
+                    context.l10n.createAccountTitle,
                     style: Appstyles.titleTextStyle,
                   ),
                   // 위젯들 사이에 수직 간격을 주기 위한 SizedBox입니다.
                   SizedBox(height: SizeConfig.getProportionateHeight(25)),
                   // 이메일 입력을 위한 공통 텍스트 필드 위젯입니다.
                   CommonTextField(
-                    hintText: 'Enter your email',
+                    hintText: context.l10n.emailHint,
                     textInputType: TextInputType.emailAddress,
                     controller: _emailEditingController,
                     errorText: _emailError,
@@ -150,7 +151,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   // 비밀번호 입력을 위한 공통 텍스트 필드 위젯입니다.
                   // obscureText를 true로 설정하여 입력 내용이 가려지도록 합니다.
                   CommonTextField(
-                    hintText: 'Enter password',
+                    hintText: context.l10n.passwordHint,
                     textInputType: TextInputType.text,
                     obscureText: true,
                     controller: _passwordEditingController,
@@ -177,7 +178,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       child: state.isLoading
                           ? const CircularProgressIndicator()
                           : Text(
-                              'Sign Up 👤',
+                              context.l10n.signUpButton,
                               style: Appstyles.normalTextStyle.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -188,11 +189,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                   SizedBox(height: SizeConfig.getProportionateHeight(40)),
                   // 이미 계정이 있는 사용자를 위한 로그인 화면 이동 UI입니다.
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        'Already have an account?',
+                        context.l10n.alreadyHaveAccount,
                         style: Appstyles.normalTextStyle,
                       ),
                       // GestureDetector는 터치 이벤트를 감지하는 위젯입니다.
@@ -203,7 +205,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           context.goNamed(AppRoutes.signIn.name);
                         },
                         child: Text(
-                          ' Sign In🔓',
+                          context.l10n.signInLink,
                           style: Appstyles.normalTextStyle.copyWith(
                             color: Colors.orange,
                             fontWeight: FontWeight.bold,
