@@ -187,7 +187,11 @@ firebase.json
 
 # Fastlane & build outputs
 *.ipa
+*.aab
 *.dSYM.zip
 ios/fastlane/report.xml
 ios/fastlane/Preview.html
 ios/fastlane/test_output/
+android/fastlane/report.xml
+android/fastlane/Preview.html
+android/fastlane/test_output/

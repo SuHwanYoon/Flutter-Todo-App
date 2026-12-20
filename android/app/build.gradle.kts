@@ -27,8 +27,14 @@ android {
         jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
-    // Read the key.properties file
-    val keyPropertiesFile = rootProject.file("../key.properties")
+    // Read the key.properties file (prefer android/key.properties, fallback to repo root ../key.properties)
+    val androidKeyPropertiesFile = rootProject.file("key.properties")
+    val rootKeyPropertiesFile = rootProject.file("../key.properties")
+    val keyPropertiesFile = if (androidKeyPropertiesFile.exists()) {
+        androidKeyPropertiesFile
+    } else {
+        rootKeyPropertiesFile
+    }
     val keyProperties = Properties()
     if (keyPropertiesFile.exists()) {
         keyProperties.load(FileInputStream(keyPropertiesFile))
@@ -38,7 +44,16 @@ android {
         create("release") {
             keyAlias = keyProperties["keyAlias"] as String?
             keyPassword = keyProperties["keyPassword"] as String?
-            storeFile = if (keyProperties["storeFile"] != null) rootProject.file("../" + keyProperties["storeFile"]) else null
+            val storeFilePath = keyProperties["storeFile"] as String?
+            storeFile = if (storeFilePath != null) {
+                if (keyPropertiesFile == androidKeyPropertiesFile) {
+                    rootProject.file(storeFilePath)
+                } else {
+                    rootProject.file("../$storeFilePath")
+                }
+            } else {
+                null
+            }
             storePassword = keyProperties["storePassword"] as String?
         }
     }
