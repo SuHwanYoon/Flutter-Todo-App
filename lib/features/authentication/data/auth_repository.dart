@@ -11,11 +11,13 @@ part 'auth_repository.g.dart';
 class AuthRepository {
   /// [AuthRepository] 생성자입니다.
   /// FirebaseAuth 인스턴스를 매개변수로 받습니다.
-  AuthRepository(this._auth);
+  AuthRepository(this._auth, {GoogleSignIn? googleSignIn})
+    : _googleSignIn = googleSignIn ?? GoogleSignIn();
 
   /// FirebaseAuth 인스턴스입니다.
   // final _auth = FirebaseAuth.instance;
   final FirebaseAuth _auth;
+  final GoogleSignIn _googleSignIn;
 
   /// FirebaseAuth로 이메일과 비밀번호로 사용자를 로그인합니다.
   ///
@@ -51,8 +53,14 @@ class AuthRepository {
   }
 
   /// 현재 사용자를 로그아웃합니다.
+  /// Google 로그인 캐시도 함께 정리하여 다음 로그인 시 계정 선택이 가능하도록 합니다.
   Future<void> signOut() async {
     await _auth.signOut();
+    try {
+      await _googleSignIn.signOut();
+    } catch (_) {
+      // Google 로그인을 사용하지 않았거나 캐시 정리 실패 시에도 로그아웃은 정상 완료합니다.
+    }
   }
 
   /// 비밀번호로 재인증합니다.
@@ -85,11 +93,8 @@ class AuthRepository {
   /// Firebase Authentication에 Google 자격 증명으로 로그인합니다.
   /// 사용자가 로그인을 취소하면 null을 반환합니다.
   Future<UserCredential?> signInWithGoogle() async {
-    // Google Sign-In 인스턴스 생성
-    final GoogleSignIn googleSignIn = GoogleSignIn();
-
     // Google 로그인 플로우 시작
-    final GoogleSignInAccount? googleUser = await googleSignIn.signIn();
+    final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
 
     // 사용자가 로그인을 취소한 경우
     if (googleUser == null) {

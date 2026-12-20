@@ -1,7 +1,10 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo_app/features/authentication/application/session_cleanup_helper.dart';
+import 'package:flutter_todo_app/features/authentication/data/auth_repository.dart';
 import 'package:flutter_todo_app/firebase_options.dart';
 import 'package:flutter_todo_app/routes/routes.dart';
 import 'package:flutter_todo_app/utils/theme_provider.dart';
@@ -20,6 +23,15 @@ void main() async {
   // DefaultFirebaseOptions.currentPlatform는 현재 플랫폼(iOS, Android 등)에 맞는
   // Firebase 설정을 자동으로 가져옵니다.
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // 앱 삭제 후 재설치 시 OS Keychain 등에 남은 이전 로그인 세션을 정리합니다.
+  try {
+    await SessionCleanupHelper.clearStaleSessionOnFreshInstall(
+      signOut: AuthRepository(FirebaseAuth.instance).signOut,
+    );
+  } catch (e) {
+    debugPrint('⚠️ [Auth] 첫 실행 세션 정리 중 예외 발생 (앱 정상 실행): $e');
+  }
 
   // Awesome Notifications 초기화
   try {
