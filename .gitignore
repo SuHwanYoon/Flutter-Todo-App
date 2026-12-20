@@ -184,3 +184,10 @@ firebase.json
 
 # iOS Podfile 무시
 # ios/Podfile
+
+# Fastlane & build outputs
+*.ipa
+*.dSYM.zip
+ios/fastlane/report.xml
+ios/fastlane/Preview.html
+ios/fastlane/test_output/

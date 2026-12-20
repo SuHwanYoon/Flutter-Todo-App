@@ -1,0 +1,9 @@
+git_url(
+  ENV["MATCH_GIT_URL"].to_s.strip.empty? ?
+    "https://github.com/SuHwanYoon/ios-certificates-match.git" :
+    ENV["MATCH_GIT_URL"].strip
+)
+storage_mode("git")
+
+type("appstore")
+app_identifier(["com.yoon.flutterTodoApp"])

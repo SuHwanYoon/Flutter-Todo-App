@@ -1,0 +1,164 @@
+default_platform(:ios)
+
+platform :ios do
+  APP_IDENTIFIER = "com.yoon.flutterTodoApp"
+  APPLE_TEAM_ID = "XMBH39P2YA"
+
+  private_lane :load_asc_api_key do
+    key_id = ENV["APP_STORE_CONNECT_API_KEY_ID"].to_s.strip
+    key_id = "TFYAWQJPB2" if key_id.empty? && !is_ci
+    UI.user_error!("Missing APP_STORE_CONNECT_API_KEY_ID") if key_id.empty?
+
+    issuer_id = ENV["APP_STORE_CONNECT_ISSUER_ID"].to_s.strip
+    if issuer_id.empty? && !is_ci
+      issuer_id = UI.input("Enter App Store Connect Issuer ID: ").strip
+    end
+    UI.user_error!("Missing APP_STORE_CONNECT_ISSUER_ID") if issuer_id.empty?
+
+    key_content = ENV["APP_STORE_CONNECT_API_KEY_CONTENT"].to_s.strip
+    key_filepath = ENV["APP_STORE_CONNECT_API_KEY_PATH"].to_s.strip
+    if key_content.empty? && key_filepath.empty? && !is_ci
+      default_key_path = File.expand_path("~/.appstoreconnect/private_keys/AuthKey_#{key_id}.p8")
+      key_filepath = default_key_path if File.exist?(default_key_path)
+    end
+
+    if !key_content.empty?
+      app_store_connect_api_key(
+        key_id: key_id,
+        issuer_id: issuer_id,
+        key_content: key_content,
+        is_key_content_base64: ENV.fetch("APP_STORE_CONNECT_API_KEY_IS_BASE64", "false") == "true",
+        in_house: false
+      )
+    elsif !key_filepath.empty?
+      app_store_connect_api_key(
+        key_id: key_id,
+        issuer_id: issuer_id,
+        key_filepath: key_filepath,
+        in_house: false
+      )
+    else
+      UI.user_error!("Set APP_STORE_CONNECT_API_KEY_CONTENT or APP_STORE_CONNECT_API_KEY_PATH")
+    end
+  end
+
+  desc "Create or sync App Store distribution certificates and provisioning profiles via Match"
+  lane :sync_signing do
+    setup_ci if is_ci
+    api_key = load_asc_api_key
+
+    match(
+      api_key: api_key,
+      type: "appstore",
+      readonly: is_ci
+    )
+  end
+
+  desc "Build signed IPA, upload to TestFlight, and attach to App Store version without submitting for review"
+  lane :release_app_store_draft do |options|
+    setup_ci if is_ci
+    api_key = load_asc_api_key
+
+    # 1. Resolve version name (Run workflow input > pubspec.yaml)
+    pubspec_path = File.expand_path("../../pubspec.yaml", __dir__)
+    pubspec_content = File.read(pubspec_path)
+    pubspec_version = pubspec_content[/^version:\s*([^\s+#]+)/, 1]
+    pubspec_build = pubspec_content[/^version:\s*[^\s+#]+\+(\d+)/, 1].to_i
+
+    version_name = (options[:version_name] || ENV["RELEASE_VERSION_NAME"]).to_s.strip
+    version_name = pubspec_version if version_name.empty?
+    UI.user_error!("Could not determine app version from input or pubspec.yaml") if version_name.to_s.empty?
+
+    # 2. Increment build number monotonically based on latest App Store Connect build & pubspec.yaml
+    latest_build = latest_testflight_build_number(
+      api_key: api_key,
+      app_identifier: APP_IDENTIFIER,
+      initial_build_number: pubspec_build
+    )
+    next_build_number = [latest_build.to_i, pubspec_build].max + 1
+    UI.message("Preparing iOS release v#{version_name} (build #{next_build_number})")
+
+    # 3. Sync App Store signing assets via Match (strictly read-only on CI)
+    match(
+      api_key: api_key,
+      type: "appstore",
+      readonly: true
+    )
+
+    profile_name = ENV["sigh_#{APP_IDENTIFIER}_appstore_profile-name"].to_s.strip
+    UI.user_error!("Missing Match provisioning profile name for #{APP_IDENTIFIER}") if profile_name.empty?
+
+    project_pbxproj = File.expand_path("../Runner.xcodeproj/project.pbxproj", __dir__)
+
+    begin
+      # 4. Generate Flutter build config with explicit build-name & build-number
+      Dir.chdir("../..") do
+        sh(
+          "flutter", "build", "ios",
+          "--release", "--config-only", "--no-codesign",
+          "--build-name=#{version_name}",
+          "--build-number=#{next_build_number}"
+        )
+      end
+
+      # 5. Apply manual Match signing temporarily to Runner Release configuration
+      update_code_signing_settings(
+        path: "Runner.xcodeproj",
+        use_automatic_signing: false,
+        targets: ["Runner"],
+        build_configurations: ["Release"],
+        team_id: APPLE_TEAM_ID,
+        code_sign_identity: "Apple Distribution",
+        profile_name: profile_name,
+        bundle_identifier: APP_IDENTIFIER
+      )
+
+      # 6. Archive and export App Store signed IPA
+      ipa_path = build_app(
+        workspace: "Runner.xcworkspace",
+        scheme: "Runner",
+        configuration: "Release",
+        export_method: "app-store",
+        output_directory: "../build/ios/ipa",
+        output_name: "Runner.ipa",
+        export_options: {
+          signingStyle: "manual",
+          provisioningProfiles: {
+            APP_IDENTIFIER => profile_name
+          }
+        }
+      )
+
+      # 7. Upload to TestFlight and wait until Apple finishes processing the build
+      upload_to_testflight(
+        api_key: api_key,
+        app_identifier: APP_IDENTIFIER,
+        ipa: ipa_path,
+        skip_waiting_for_build_processing: false
+      )
+
+      # 8. Create/open the App Store version and attach the processed build (leave review submission manual)
+      release_notes_text = (options[:release_notes] || ENV["RELEASE_NOTES"]).to_s.strip
+      deliver_options = {
+        api_key: api_key,
+        app_identifier: APP_IDENTIFIER,
+        app_version: version_name,
+        build_number: next_build_number.to_s,
+        skip_binary_upload: true,
+        skip_screenshots: true,
+        skip_metadata: release_notes_text.empty?,
+        submit_for_review: false,
+        automatic_release: false,
+        run_precheck_before_submit: false,
+        force: true
+      }
+      unless release_notes_text.empty?
+        deliver_options[:release_notes] = { "default" => release_notes_text }
+      end
+
+      upload_to_app_store(deliver_options)
+    ensure
+      sh("git", "checkout", "--", project_pbxproj) if File.exist?(project_pbxproj)
+    end
+  end
+end
