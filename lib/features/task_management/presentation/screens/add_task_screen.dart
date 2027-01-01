@@ -29,7 +29,8 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
 
-  // Description 필드의 포커스를 관리하기 위한 FocusNode입니다.
+  // Title과 Description 필드의 포커스를 관리하기 위한 FocusNode입니다.
+  final _titleFocusNode = FocusNode();
   final _descriptionFocusNode = FocusNode();
 
   // 우선순위 선택 버튼에 사용될 텍스트 리스트입니다.
@@ -46,6 +47,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
     // 위젯이 dispose될 때 컨트롤러와 FocusNode를 정리하여 메모리 누수를 방지합니다.
     _titleController.dispose();
     _descriptionController.dispose();
+    _titleFocusNode.dispose();
     _descriptionFocusNode.dispose();
     super.dispose();
   }
@@ -193,6 +195,7 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
                       hintText: l10n.taskTitleHint,
                       maxLines: 1,
                       controller: _titleController,
+                      focusNode: _titleFocusNode,
                     ),
                     SizedBox(height: SizeConfig.getProportionateHeight(20.0)),
                     // 작업 설명을 입력받는 위젯입니다.
@@ -486,26 +489,43 @@ class _AddTaskScreenState extends ConsumerState<AddTaskScreen> {
           : Colors.grey[300],
       nextFocus: false,
       actions: [
-        KeyboardActionsItem(
-          focusNode: _descriptionFocusNode,
-          toolbarButtons: [
-            (node) {
-              return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: IconButton(
-                  onPressed: () {
-                    node.unfocus();
-                  },
-                  icon: Icon(
-                    Icons.keyboard_hide_rounded,
-                    color: colorScheme.primary,
-                  ),
-                  tooltip: context.l10n.closeKeyboardTooltip,
-                ),
-              );
-            },
-          ],
+        _buildKeyboardActionsItem(
+          context,
+          _titleFocusNode,
+          colorScheme,
         ),
+        _buildKeyboardActionsItem(
+          context,
+          _descriptionFocusNode,
+          colorScheme,
+        ),
+      ],
+    );
+  }
+
+  KeyboardActionsItem _buildKeyboardActionsItem(
+    BuildContext context,
+    FocusNode focusNode,
+    ColorScheme colorScheme,
+  ) {
+    return KeyboardActionsItem(
+      focusNode: focusNode,
+      toolbarButtons: [
+        (node) {
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: IconButton(
+              onPressed: () {
+                node.unfocus();
+              },
+              icon: Icon(
+                Icons.keyboard_hide_rounded,
+                color: colorScheme.primary,
+              ),
+              tooltip: context.l10n.closeKeyboardTooltip,
+            ),
+          );
+        },
       ],
     );
   }
