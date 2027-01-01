@@ -12,12 +12,12 @@ on:
         description: "Korean What's New (ko). Use \\n for line breaks; leave blank to skip."
         required: false
         type: string
-        default: "할 일 추가 화면의 제목 입력 시에도 키보드 상단의 키보드 닫기 버튼이 표시되도록 통일했습니다."
+        default: "버그 수정 및 사용성 개선이 이루어졌습니다."
       release_notes_ja:
         description: "Japanese What's New (ja). Use \\n for line breaks; leave blank to skip."
         required: false
         type: string
-        default: "タスク追加画面のタイトル入力時にも、キーボード上部のキーボードを閉じるボタンが表示されるよう統一しました。"
+        default: "不具合の修正および使いやすさの改善を行いました。"
 
 concurrency:
   group: ios-release
