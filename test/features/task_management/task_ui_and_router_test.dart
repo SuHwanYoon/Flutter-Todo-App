@@ -181,6 +181,92 @@ void main() {
       );
     });
 
+    testWidgets(
+        'AddTaskScreen shows keyboard dismiss toolbar for both Title and Description',
+        (tester) async {
+      tester.view.physicalSize = const Size(1179, 2556);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetViewInsets);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialGuestModeProvider.overrideWithValue(true),
+            currentUserProvider.overrideWithValue(null),
+            taskRepositoryProvider.overrideWithValue(_FakeTaskRepo()),
+            taskNotificationRepositoryProvider
+                .overrideWithValue(_FakeNotificationRepo()),
+            localNotificationSchedulerProvider.overrideWithValue(_FakeScheduler()),
+          ],
+          child: const MaterialApp(home: AddTaskScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final titleField = find.widgetWithText(TextFormField, 'Enter task title');
+      final descriptionField =
+          find.widgetWithText(TextFormField, 'Enter task description');
+      final dismissButton = find.byIcon(Icons.keyboard_hide_rounded);
+
+      FocusNode focusNodeOf(Finder field) => tester
+          .widget<TextField>(
+            find.descendant(of: field, matching: find.byType(TextField)),
+          )
+          .focusNode!;
+
+      // Initially no toolbar is shown.
+      expect(dismissButton, findsNothing);
+
+      // Focusing Title shows the dismiss toolbar and tapping it unfocuses Title.
+      await tester.tap(titleField);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await tester.pumpAndSettle();
+      expect(focusNodeOf(titleField).hasFocus, isTrue);
+      expect(dismissButton, findsOneWidget);
+      expect(find.byTooltip('Close keyboard'), findsOneWidget);
+
+      await tester.tap(dismissButton);
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(focusNodeOf(titleField).hasFocus, isFalse);
+      expect(dismissButton, findsNothing);
+
+      // Focusing Description shows the same dismiss toolbar and tapping it unfocuses Description.
+      await tester.tap(descriptionField);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await tester.pumpAndSettle();
+      expect(focusNodeOf(descriptionField).hasFocus, isTrue);
+      expect(dismissButton, findsOneWidget);
+      expect(find.byTooltip('Close keyboard'), findsOneWidget);
+
+      await tester.tap(dismissButton);
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(focusNodeOf(descriptionField).hasFocus, isFalse);
+      expect(dismissButton, findsNothing);
+
+      // Switching focus directly from Title to Description keeps the toolbar and dismisses Description.
+      await tester.tap(titleField);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      await tester.pumpAndSettle();
+      expect(focusNodeOf(titleField).hasFocus, isTrue);
+      expect(dismissButton, findsOneWidget);
+
+      await tester.tap(descriptionField);
+      await tester.pumpAndSettle();
+      expect(focusNodeOf(titleField).hasFocus, isFalse);
+      expect(focusNodeOf(descriptionField).hasFocus, isTrue);
+      expect(dismissButton, findsOneWidget);
+
+      await tester.tap(dismissButton);
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(focusNodeOf(descriptionField).hasFocus, isFalse);
+      expect(dismissButton, findsNothing);
+    });
+
     testWidgets('TaskItem toggles completion and deletes task via TaskController',
         (tester) async {
       final fakeTaskRepo = _FakeTaskRepo();
